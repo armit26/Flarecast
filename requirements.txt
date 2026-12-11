@@ -1,4 +1,3 @@
-# Data Pipeline & NOAA Parsers (Role 1)
 numpy
 pandas
 pyarrow
@@ -6,21 +5,17 @@ xarray
 netCDF4
 requests
 
-# ML Training, Calibration & Metrics (Role 2)
 scikit-learn
 lightgbm
 scipy
 joblib
 matplotlib
 
-# Live Backend & Poller (Role 3)
 fastapi
 uvicorn[standard]
 httpx
 
-# Live Dashboard (Role 4)
 streamlit
 plotly
 
-# Testing
 pytest
