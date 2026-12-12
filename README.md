@@ -40,7 +40,7 @@ streamlit run src/dashboard/app.py            # Launches operator dashboard (sep
 
 Verify the entire pipeline offline (data leakage, ML calibration, live fixture inference, and offline cache fallback):
 ```bash
-pytest -v                                     # 26/26 offline tests passing
+pytest -v                                     # 27/27 offline tests passing
 ```
 
 <details>
@@ -84,7 +84,7 @@ Trained strictly on 2018–2023 data (**52,355** hourly rows, 39 features) with 
 - `src/backend/` — 60-second NOAA SWPC poller & WAL SQLite cache (`poller.py`), live zero-skew inference (`inference.py`), and FastAPI server (`app.py`)
 - `src/dashboard/` — Live Streamlit + Plotly dashboard with dual-channel flux charts, risk gauge, heating signal, and TreeSHAP driver breakdown
 - `models/` — Serialized model bundle (`flarecast_bundle.joblib`), held-out metrics (`metrics.json`), calibration curve (`calibration_curve.png`), and Historical Storm Replays (`storm_replays.json`)
-- `tests/` — 26 offline `pytest` checks covering pipeline leakage (`test_pipeline.py`), model calibration (`test_ml.py`), and backend live-fixture & offline-timeout resilience (`test_backend.py`)
+- `tests/` — 27 offline `pytest` checks covering pipeline leakage (`test_pipeline.py`), model calibration (`test_ml.py`), and backend live-fixture & offline-timeout resilience (`test_backend.py`)
 - `data/` — Local raw/processed datasets and `live_cache.db` (gitignored)
 
 ## Open-Source & Data Credits
