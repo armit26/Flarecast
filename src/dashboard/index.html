@@ -19,10 +19,11 @@
       <div class="brand-wrap">
         <div class="brand-row">
           <div class="brand-name">FLARE<span>CAST</span></div>
-          <div class="live-badge">
+          <button class="live-badge live-badge-btn" id="btnHealthDrawer" type="button" title="Click to inspect live NOAA feeds, model & SQLite cache">
             <span class="pulse-dot" id="statusDot"></span>
             <span id="statusText">Loading satellite feed…</span>
-          </div>
+            <span class="badge-caret">▾</span>
+          </button>
         </div>
         <div class="brand-desc">Predicts the real 24-hour chance of a disruptive solar flare using live NASA/NOAA satellites.</div>
       </div>
@@ -53,6 +54,9 @@
         </div>
       </div>
     </header>
+
+    <!-- LIVE PIPELINE TELEMETRY DRAWER -->
+    <div class="glass health-drawer hidden" id="healthDrawer"></div>
 
     <!-- PROFILE STRIP ("WHO ARE YOU?") -->
     <div class="profile-strip">
@@ -105,9 +109,12 @@
             </div>
           </div>
 
+          <div class="sop-box" id="sopBox"></div>
+
           <div class="verdict-foot">
             <span>Uncertainty interval: <strong id="ciRangeText">Unavailable</strong></span>
             <span>Compared to normal solar rate: <strong id="climText">2.8× higher</strong></span>
+            <button class="alert-export-btn" id="btnExportAlert" type="button" title="Copy advisory & download JSON bulletin">Export Alert ↗</button>
           </div>
         </div>
 

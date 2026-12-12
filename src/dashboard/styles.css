@@ -936,3 +936,106 @@ body {
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
   z-index: 60;
 }
+
+/* FlareCast Phase 3 Milestone 1 */
+.live-badge-btn {
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font: inherit;
+  color: inherit;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.live-badge-btn:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(15, 23, 42, 0.85);
+}
+.badge-caret { opacity: 0.65; margin-left: 4px; font-size: 10px; }
+.health-drawer {
+  margin: 0 0 12px 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+.health-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.health-feeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.feed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+}
+.feed-dot { width: 7px; height: 7px; border-radius: 50%; }
+.feed-dot.ok { background: #10b981; box-shadow: 0 0 8px #10b981; }
+.feed-dot.warn { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+.sop-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  flex-wrap: wrap;
+}
+.sop-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.sop-tag.ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+.sop-tag.hot { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.45); }
+.sop-sub { font-size: 11px; color: var(--text-muted); }
+.sop-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+.alert-export-btn {
+  margin-left: auto;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.12);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+.alert-export-btn:hover {
+  background: rgba(56, 189, 248, 0.24);
+  transform: translateY(-1px);
+}
+.shap-interactive {
+  padding: 3px 4px;
+  border-radius: 6px;
+  cursor: help;
+  transition: background 0.15s ease;
+}
+.shap-interactive:hover {
+  background: rgba(56, 189, 248, 0.10);
+}
