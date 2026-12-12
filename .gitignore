@@ -16,5 +16,6 @@ data/processed/*
 *.csv
 *.db
 *.sqlite3
-
-src/dashboard/mock_data/
+data/live_cache.db
+data/live_cache.db-wal
+data/live_cache.db-shm
