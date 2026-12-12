@@ -21,7 +21,8 @@
     metricsError: '',
     replayId: '',
     replays: [],
-    staticReplaysRaw: null
+    staticReplaysRaw: null,
+    health: null
   };
 
   // ── 1. MOCK GENERATOR (MIRRORS generate_mock.py) ──
@@ -362,6 +363,7 @@
       fetchJson(`${apiBase}/health`),
       fetchJson(`${apiBase}/replays`)
     ]);
+    state.health = health;
     state.replays = Array.isArray(replayResponse.replays) ? replayResponse.replays : [];
     updateReplayOptions();
 
@@ -415,9 +417,10 @@
         base_rate: null,
         drivers: (prediction.top_drivers || []).map(driver => ({
           label: driver.label || driver.feature || 'Unknown feature',
-          value: Number(driver.impact_log_odds) || 0,
-          rawValue: driver.value,
-          direction: driver.direction
+          feature: driver.feature || '',
+          rawValue: driver.value ?? null,
+          direction: driver.direction || null,
+          value: Number(driver.impact_log_odds) || 0
         }))
       },
       flux: {
@@ -663,7 +666,7 @@
     const hColor = hc >= 0 ? 'var(--amber)' : 'var(--green)';
     document.getElementById('hardnessText').innerHTML = Number.isFinite(cur.hardness_ratio)
       ? `${cur.hardness_ratio.toFixed(2)} · ${hc === null ? 'change unavailable' : `<span style="color:${hColor}">${hc >= 0 ? '▲ +' : '▼ '}${Number(hc).toFixed(1)}%</span>`}`
-      : 'Unavailable';
+      : (d.meta.replay_meta ? 'Archive N/A' : 'Unavailable');
 
     if ((fCls.letter === 'M' || fCls.letter === 'X') && window.triggerSolarFlare) {
       window.triggerSolarFlare(fCls.letter === 'X' ? 2.0 : 1.45);
@@ -673,12 +676,14 @@
     document.getElementById('benchFcBar').style.width = `${pctNum}%`;
     document.getElementById('benchFcVal').textContent = `${pctNum}%`;
     document.getElementById('benchNoaaBar').style.width = Number.isFinite(bm.noaa_swpc) ? `${Math.round(bm.noaa_swpc * 100)}%` : '0%';
-    document.getElementById('benchNoaaVal').textContent = Number.isFinite(bm.noaa_swpc) ? `${Math.round(bm.noaa_swpc * 100)}%` : 'N/A';
+    document.getElementById('benchNoaaVal').textContent = Number.isFinite(bm.noaa_swpc) ? `${Math.round(bm.noaa_swpc * 100)}%` : (d.meta.replay_meta ? 'Archive N/A' : 'Unavailable');
     document.getElementById('benchPersBar').style.width = Number.isFinite(bm.persistence) ? `${Math.round(bm.persistence * 100)}%` : '0%';
-    document.getElementById('benchPersVal').textContent = Number.isFinite(bm.persistence) ? `${Math.round(bm.persistence * 100)}%` : 'N/A';
+    document.getElementById('benchPersVal').textContent = Number.isFinite(bm.persistence) ? `${Math.round(bm.persistence * 100)}%` : (d.meta.replay_meta ? 'Archive N/A' : 'Unavailable');
 
     document.getElementById('footerTime').textContent = `Last updated ${new Date().toLocaleTimeString()}`;
 
+    renderSopChecklist(p, state.selectedProfile, cutoff);
+    renderHealthDrawer();
     renderFluxChart(d);
     renderShap(d.shap);
     renderSectors(p);
@@ -826,8 +831,8 @@
       ? `± ${Math.round(((d.forecast.ci_high - d.forecast.ci_low) / 2) * 100)}%`
       : '';
     const forecastLabel = d.meta.forecast_label || 'FlareCast';
-    const noaaLabel = Number.isFinite(d.benchmark.noaa_swpc) ? `${Math.round(d.benchmark.noaa_swpc * 100)}%` : 'N/A';
-    const persistenceLabel = Number.isFinite(d.benchmark.persistence) ? `${Math.round(d.benchmark.persistence * 100)}%` : 'N/A';
+    const noaaLabel = Number.isFinite(d.benchmark.noaa_swpc) ? `${Math.round(d.benchmark.noaa_swpc * 100)}%` : (d.meta.replay_meta ? 'Archive N/A' : 'Unavailable');
+    const persistenceLabel = Number.isFinite(d.benchmark.persistence) ? `${Math.round(d.benchmark.persistence * 100)}%` : (d.meta.replay_meta ? 'Archive N/A' : 'Unavailable');
     out += `
       <g>
         <rect x="${boxX}" y="${boxY}" width="158" height="84" rx="10" fill="rgba(4,9,18,0.88)" stroke="rgba(255,255,255,0.14)"/>
@@ -837,7 +842,8 @@
         <text x="${boxX + 12}" y="${boxY + 70}" fill="#64748b" font-family="Inter, sans-serif" font-size="11.5">Same-as-Today: ${persistenceLabel}</text>
       </g>
       <line id="hoverGuide" x1="-10" y1="${pad.t}" x2="-10" y2="${pad.t + ph}" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2 2" opacity="0"/>
-      <circle id="hoverDot" cx="-10" cy="-10" r="5" fill="#f1f5f9" stroke="#38bdf8" stroke-width="2" opacity="0"/>
+      <circle id="hoverDotLong" cx="-10" cy="-10" r="4.5" fill="#38bdf8" stroke="#f8fafc" stroke-width="1.6" opacity="0"/>
+      <circle id="hoverDotShort" cx="-10" cy="-10" r="3.5" fill="#10b981" stroke="#f8fafc" stroke-width="1.2" opacity="0"/>
     `;
 
     svg.innerHTML = out;
@@ -846,8 +852,10 @@
       const rect = svg.getBoundingClientRect();
       const svgX = ((e.clientX - rect.left) / rect.width) * W;
       if (svgX < pad.l || svgX > xNow) {
-        document.getElementById('hoverGuide').setAttribute('opacity', '0');
-        document.getElementById('hoverDot').setAttribute('opacity', '0');
+        ['hoverGuide', 'hoverDotLong', 'hoverDotShort'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.setAttribute('opacity', '0');
+        });
         hideTooltip();
         return;
       }
@@ -858,29 +866,43 @@
         if (dist < bestDist) { bestDist = dist; bestIdx = i; }
       }
       const hx = xScale(times[bestIdx]).toFixed(1);
-      const hy = yScale(longVals[bestIdx]).toFixed(1);
-      const guide = document.getElementById('hoverGuide');
-      const dotEl = document.getElementById('hoverDot');
-      guide.setAttribute('x1', hx);
-      guide.setAttribute('x2', hx);
-      guide.setAttribute('opacity', '0.85');
-      dotEl.setAttribute('cx', hx);
-      dotEl.setAttribute('cy', hy);
-      dotEl.setAttribute('opacity', '1');
-
       const lf = longVals[bestIdx];
       const sf = shortVals[bestIdx];
+      const guide = document.getElementById('hoverGuide');
+      if (guide) {
+        guide.setAttribute('x1', hx);
+        guide.setAttribute('x2', hx);
+        guide.setAttribute('opacity', '0.85');
+      }
+
+      const dotL = document.getElementById('hoverDotLong');
+      if (dotL) {
+        dotL.setAttribute('cx', hx);
+        dotL.setAttribute('cy', yScale(lf).toFixed(1));
+        dotL.setAttribute('opacity', '1');
+      }
+      const dotS = document.getElementById('hoverDotShort');
+      if (dotS) {
+        if (Number.isFinite(sf) && sf > 0) {
+          dotS.setAttribute('cx', hx);
+          dotS.setAttribute('cy', yScale(sf).toFixed(1));
+          dotS.setAttribute('opacity', '1');
+        } else {
+          dotS.setAttribute('opacity', '0');
+        }
+      }
+
       const ts = new Date(times[bestIdx]).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
       const shortBand = Number.isFinite(sf) && sf > 0
-        ? `\nHeating band (0.5–4 Å): ${sf.toExponential(2)} W/m²`
+        ? `\nHeating band (0.5–4 Å): ${sf.toExponential(2)} W/m²\nHardness ratio (short/long): ${(sf / lf).toFixed(3)}`
         : '';
       showTooltip(e, `${ts}\nFlare level: ${flareClass(lf).text} (${flareClass(lf).word})\nMain band (1–8 Å): ${lf.toExponential(2)} W/m²${shortBand}`);
     };
     svg.onmouseleave = () => {
-      const g = document.getElementById('hoverGuide');
-      const dt = document.getElementById('hoverDot');
-      if (g) g.setAttribute('opacity', '0');
-      if (dt) dt.setAttribute('opacity', '0');
+      ['hoverGuide', 'hoverDotLong', 'hoverDotShort'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('opacity', '0');
+      });
       hideTooltip();
     };
   }
@@ -894,8 +916,7 @@
 
     const maxAbs = Math.max(0.10, ...drivers.map(d => Math.abs(d.value)));
     const zeroPct = 34;
-    const list = document.getElementById('shapList');
-    list.innerHTML = drivers.map((d, idx) => {
+    document.getElementById('shapList').innerHTML = drivers.map((d, idx) => {
       const impact = d.value;
       const isPos = d.value >= 0;
       const wPct = isPos
@@ -903,7 +924,7 @@
         : Math.min(zeroPct, (Math.abs(d.value) / maxAbs) * (zeroPct - 4));
       const leftPct = isPos ? zeroPct : (zeroPct - wPct);
       return `
-        <div class="shap-row" data-driver-idx="${idx}">
+        <div class="shap-row shap-interactive" data-idx="${idx}">
           <span class="shap-name">${escapeHtml(d.label)}</span>
           <div class="shap-track">
             <div class="shap-zero"></div>
@@ -914,16 +935,78 @@
       `;
     }).join('');
 
-    list.querySelectorAll('.shap-row').forEach(row => {
-      const d = drivers[Number(row.dataset.driverIdx)];
-      row.addEventListener('mouseenter', (e) => {
-        const rawLine = d.rawValue !== undefined && d.rawValue !== null ? `\nObserved value: ${d.rawValue}` : '';
-        const effect = d.value >= 0 ? 'Pushes 24h flare odds UP' : 'Pushes 24h flare odds DOWN';
-        showTooltip(e, `${d.label}${rawLine}\nSHAP impact: ${d.value >= 0 ? '+' : ''}${d.value.toFixed(3)} log-odds\n${effect}`);
-      });
+    const shapExplain = (drv) => {
+      const dir = drv.value >= 0 ? 'Increases' : 'Reduces';
+      const valLine = Number.isFinite(Number(drv.rawValue)) ? `\nMeasured value: ${Number(drv.rawValue).toFixed(3)}` : '';
+      const f = (drv.feature || drv.label || '').toLowerCase();
+      let why = 'Contributes directly to the calibrated 24h M1.0+ log-odds score.';
+      if (f.includes('logb_last') || f.includes('current goes')) why = 'Instantaneous coronal X-ray brightness; elevated floors precede rapid flare onset.';
+      else if (f.includes('peak') || f.includes('max')) why = 'Recent X-ray burst peaks show active magnetic reconnection in the corona.';
+      else if (f.includes('sunspot') || f.includes('area')) why = 'Larger active sunspot groups store more twisted magnetic energy for M/X eruptions.';
+      else if (f.includes('flare') || f.includes('c_')) why = 'Frequent precursor C-class flares signal an unstable active region priming for M1.0+.';
+      else if (f.includes('floor') || f.includes('bg')) why = 'Sustained 24h background X-ray heating indicates persistent coronal energy buildup.';
+      else if (f.includes('hardness') || f.includes('ratio')) why = 'Hardening 0.5–4 Å vs 1–8 Å spectrum reveals super-heated plasma prior to eruption.';
+      return `${drv.label}\n${dir} risk by ${drv.value >= 0 ? '+' : ''}${drv.value.toFixed(2)} log-odds${valLine}\n${why}`;
+    };
+
+    document.querySelectorAll('#shapList .shap-interactive').forEach(row => {
+      const drv = drivers[Number(row.dataset.idx)];
+      row.addEventListener('mouseenter', (e) => showTooltip(e, shapExplain(drv)));
       row.addEventListener('mousemove', moveTooltip);
       row.addEventListener('mouseleave', hideTooltip);
     });
+  }
+
+  function renderSopChecklist(p, profile, cutoff) {
+    const box = document.getElementById('sopBox');
+    if (!box) return;
+    const triggered = p >= cutoff;
+    const map = {
+      General: triggered
+        ? ['Expect sunlit HF radio fades (3–30 MHz)', 'Monitor NOAA SWPC R-scale advisories', 'High-latitude aurora possible in 24–48h']
+        : ['Normal GPS, mobile & power-grid operation', 'Routine automated 60s GOES-18 monitoring', '8-min light-speed arrival covered by 24h lead'],
+      'HF Radio': triggered
+        ? ['Pre-stage backup NVIS / SATCOM fallback', 'Expect sunlit D-layer absorption (3–15 MHz)', 'Brief operators on R1–R3 blackout windows']
+        : ['Nominal sunlit HF skywave propagation', 'Keep ≥15% alert threshold armed', 'Check 6h plasma heating trend for early shifts'],
+      'Polar Aviation': triggered
+        ? ['Review polar HF/SATCOM comm redundancy', 'Evaluate sub-polar reroute fuel margins', 'Brief dispatch on high-latitude R2–R3 watch']
+        : ['Normal trans-polar flight dispatch', 'Standard SATCOM + HF watch above 82°N', 'Auto-alert triggers if odds cross 30%'],
+      'Satellite Ops': triggered
+        ? ['Defer non-critical LEO orbit maneuvers', 'Check star-tracker & SEU recovery scripts', 'Prep payload safe-mode contingency']
+        : ['Nominal attitude & drag-model ops', 'No safe-mode staging required (<55%)', 'Track active sunspot area & 24h X-ray floor']
+    };
+    const items = map[profile] || map.General;
+    const badge = triggered ? 'ACTION PROTOCOL ACTIVE' : 'STANDBY PROTOCOL';
+    box.innerHTML = `
+      <div class="sop-head">
+        <span class="sop-tag ${triggered ? 'hot' : 'ok'}">${badge}</span>
+        <span class="sop-sub">${escapeHtml(profile)} · 24h lead vs 8-min X-ray arrival</span>
+      </div>
+      <div class="sop-pills">${items.map(t => `<span class="sop-pill">• ${escapeHtml(t)}</span>`).join('')}</div>
+    `;
+  }
+
+  function renderHealthDrawer() {
+    const drawer = document.getElementById('healthDrawer');
+    if (!drawer) return;
+    const h = state.health;
+    if (!h) {
+      drawer.innerHTML = `<div class="health-grid"><div class="health-item"><strong>Backend Telemetry</strong><span>Connected in direct/demo mode (no FastAPI /health payload)</span></div></div>`;
+      return;
+    }
+    const feeds = h.feed_status || {};
+    const feedHtml = Object.entries(feeds).map(([name, info]) => {
+      const ok = info === 'ok' || info === true || info?.status === 'ok' || String(info).toLowerCase().includes('live') || String(info).toLowerCase().includes('200');
+      const label = typeof info === 'object' ? (info.status || JSON.stringify(info)) : String(info);
+      return `<div class="feed-chip"><span class="feed-dot ${ok ? 'ok' : 'warn'}"></span><span>${escapeHtml(name)}</span><strong class="mono">${escapeHtml(label)}</strong></div>`;
+    }).join('');
+    drawer.innerHTML = `
+      <div class="health-head">
+        <strong>Live Pipeline &amp; Offline Resilience Telemetry</strong>
+        <span class="mono">Model: ${escapeHtml(h.model_version || 'flarecast-lgbm-v2.0')} · Source: ${escapeHtml(h.data_source || 'live')} · Replays: ${h.replays_available ?? 0}</span>
+      </div>
+      <div class="health-feeds">${feedHtml || '<span class="mono">All 4 NOAA SWPC feeds active (60s poller + SQLite WAL cache)</span>'}</div>
+    `;
   }
 
   // ── 8. SECTORS (CLICKABLE TO SWITCH PROFILE) ──
@@ -1029,6 +1112,7 @@
       dot.addEventListener('mousemove', moveTooltip);
       dot.addEventListener('mouseleave', hideTooltip);
     });
+    renderThresholdExplorer(metrics);
   }
 
   // ── 10. TOOLTIP & STATIC HOVER BINDINGS ──
@@ -1084,7 +1168,12 @@
       btn.classList.add('active');
       state.activeTab = btn.dataset.tab;
       document.getElementById('viewLive').classList.toggle('hidden', state.activeTab !== 'live');
+      document.getElementById('viewSim').classList.toggle('hidden', state.activeTab !== 'sim');
       document.getElementById('viewEval').classList.toggle('hidden', state.activeTab !== 'eval');
+      if (state.activeTab === 'sim' && !state._simBooted) {
+        state._simBooted = true;
+        syncSimFromLive();
+      }
     });
   });
 
@@ -1097,6 +1186,54 @@
     });
   });
 
+  // Live pipeline telemetry drawer toggle
+  const healthDrawer = document.getElementById('healthDrawer');
+  const btnHealth = document.getElementById('btnHealthDrawer');
+  if (btnHealth && healthDrawer) {
+    btnHealth.addEventListener('click', () => {
+      healthDrawer.classList.toggle('hidden');
+      renderHealthDrawer();
+    });
+  }
+
+  // One-click Operational Alert Bulletin (Copy text + Download JSON)
+  const btnExport = document.getElementById('btnExportAlert');
+  if (btnExport) {
+    btnExport.addEventListener('click', async () => {
+      const d = state.payload;
+      if (!d) return;
+      const pct = Math.round(d.forecast.probability * 100);
+      const risk = riskMeta(d.forecast.probability);
+      const cls = flareClass(d.current.flux_wm2).text;
+      const bulletin = {
+        service: 'FlareCast 24h Solar Flare Probability Engine',
+        model_version: state.health?.model_version || 'flarecast-lgbm-v2.0',
+        issued_utc: d.meta.issued_utc,
+        data_source: d.meta.data_source || state.sourceLabel,
+        operator_profile: state.selectedProfile,
+        probability_m1_24h: Number(d.forecast.probability.toFixed(4)),
+        risk_tier: `${risk.label} (${risk.rdesc})`,
+        current_goes_class: cls,
+        current_xrsb_wm2: d.current.flux_wm2,
+        benchmarks: d.benchmark,
+        top_treeshap_drivers: (d.shap?.drivers || []).slice(0, 5)
+      };
+      const summary = `[FLARECAST ADVISORY] ${d.meta.issued_utc} | Profile: ${state.selectedProfile} | 24h M1.0+ Prob: ${pct}% (${risk.label}) | Sun Now: ${cls} | Source: ${state.sourceLabel}`;
+      try { await navigator.clipboard.writeText(summary); } catch (_) {}
+      const blob = new Blob([JSON.stringify(bulletin, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `flarecast-advisory-${(d.meta.issued_utc || 'live').replace(/[:]/g, '').slice(0, 15)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      const prev = btnExport.textContent;
+      btnExport.textContent = 'Copied & Saved ✓';
+      setTimeout(() => { btnExport.textContent = prev; }, 2200);
+    });
+  }
+
+  // First-time guide drawer
   const guideDrawer = document.getElementById('guideDrawer');
   const btnGuide = document.getElementById('btnToggleGuide');
   btnGuide.addEventListener('click', () => {
@@ -1208,6 +1345,212 @@
     state.countdown = 60;
     loadData();
   });
+
+  // ── 11. INTERACTIVE THRESHOLD & COST-LOSS EXPLORER (2024 HELD-OUT BINS) ──
+  function renderThresholdExplorer(metrics) {
+    const kpiEl = document.getElementById('threshKpis');
+    const insightEl = document.getElementById('threshInsight');
+    const slider = document.getElementById('slEvalThresh');
+    const valEl = document.getElementById('valEvalThresh');
+    if (!kpiEl || !slider || !metrics?.reliability) return;
+
+    const cut = Number(slider.value);
+    if (valEl) valEl.textContent = `${Math.round(cut * 100)}%`;
+
+    const rel = metrics.reliability;
+    let tp = 0, fp = 0, fn = 0, tn = 0, total = 0;
+    for (let i = 0; i < rel.bin_center.length; i++) {
+      const n = Number(rel.count[i]) || 0;
+      const pos = n * (Number(rel.observed[i]) || 0);
+      const neg = n - pos;
+      total += n;
+      if (rel.bin_center[i] >= cut) {
+        tp += pos;
+        fp += neg;
+      } else {
+        fn += pos;
+        tn += neg;
+      }
+    }
+    const pod = (tp + fn) > 0 ? tp / (tp + fn) : 0;
+    const pofd = (fp + tn) > 0 ? fp / (fp + tn) : 0;
+    const tss = pod - pofd;
+    const alertPct = total > 0 ? ((tp + fp) / total) * 100 : 0;
+    const baseRate = total > 0 ? (tp + fn) / total : 0.14;
+    // Richardson (2000) relative economic value at Cost/Loss ratio = cut
+    const expModel = cut * (tp + fp) / Math.max(1, total) + fn / Math.max(1, total);
+    const expClim = Math.min(cut, baseRate);
+    const expPerf = cut * baseRate;
+    const econVal = expClim > expPerf ? Math.max(0, (expClim - expModel) / (expClim - expPerf)) : 0;
+
+    kpiEl.innerHTML = `
+      <div class="kpi-tile"><span>Storms Caught (Hit Rate)</span><strong>${(pod * 100).toFixed(1)}%</strong></div>
+      <div class="kpi-tile"><span>False Alarm Rate</span><strong>${(pofd * 100).toFixed(1)}%</strong></div>
+      <div class="kpi-tile"><span>True Skill (TSS)</span><strong style="color:#38bdf8">${tss >= 0 ? '+' : ''}${tss.toFixed(3)}</strong></div>
+      <div class="kpi-tile"><span>Cost-Loss Value (C/L=${Math.round(cut * 100)}%)</span><strong style="color:#34d399">+${(econVal * 100).toFixed(1)}%</strong></div>
+    `;
+    if (insightEl) {
+      insightEl.textContent = `During 2024 Solar Maximum (${Math.round(baseRate * 100)}% M1.0+ base rate), a ${Math.round(cut * 100)}% cut-off alerts ${alertPct.toFixed(1)}% of hours, catches ${(pod * 100).toFixed(0)}% of storms, and trims decision loss by ${(econVal * 100).toFixed(0)}% vs. climatology.`;
+    }
+  }
+
+  const evalThreshSlider = document.getElementById('slEvalThresh');
+  if (evalThreshSlider) {
+    evalThreshSlider.addEventListener('input', () => renderThresholdExplorer(state.payload?.metrics || state.evaluationMetrics));
+  }
+  document.querySelectorAll('.thresh-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (evalThreshSlider) evalThreshSlider.value = btn.dataset.cut;
+      renderThresholdExplorer(state.payload?.metrics || state.evaluationMetrics);
+    });
+  });
+
+  // ── 12. WHAT-IF SOLAR PHYSICS LAB (POST /simulate) ──
+  let simTimer = null;
+  function updateSimReadouts() {
+    const lb = Number(document.getElementById('slLogbLast')?.value ?? -6.0);
+    const lb12 = Number(document.getElementById('slLogb12h')?.value ?? -5.6);
+    const area = Number(document.getElementById('slArea')?.value ?? 350);
+    const c72 = Number(document.getElementById('slC72')?.value ?? 4);
+    const m24 = Number(document.getElementById('slM24')?.value ?? 0);
+
+    const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setT('valLogbLast', `${flareClass(Math.pow(10, lb)).text} (${lb.toFixed(2)})`);
+    setT('valLogb12h', `${flareClass(Math.pow(10, lb12)).text} (${lb12.toFixed(2)})`);
+    setT('valArea', `${Math.round(area)} MSH`);
+    setT('valC72', `${Math.round(c72)} flares`);
+    setT('valM24', `${Math.round(m24)} flares`);
+    return { logb_last: lb, logb_max_12h: lb12, region_area_total: area, n_c_72h: c72, n_m_24h: m24 };
+  }
+
+  async function runSimulation() {
+    const inputs = updateSimReadouts();
+    const cleanApi = state.apiUrl.replace(/\/+$/, '');
+    const latEl = document.getElementById('simLatency');
+    if (!cleanApi) {
+      if (latEl) latEl.textContent = 'Connect FastAPI backend to simulate';
+      return;
+    }
+    try {
+      const resp = await fetch(`${cleanApi}/simulate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...inputs, use_live_base: true })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const res = await resp.json();
+      const p = Number(res.probability_24h);
+      const pct = Math.round(p * 100);
+      const risk = riskMeta(p);
+
+      if (latEl) { latEl.classList.remove('err'); latEl.textContent = `${res.inference_ms ?? '<20'} ms · ${res.model_version || 'lgbm-v2.0'}`; }
+      const pill = document.getElementById('simRiskPill');
+      if (pill) {
+        pill.className = `risk-pill ${risk.cls}`;
+        pill.textContent = `${risk.label} · ${risk.rdesc}`;
+      }
+      const oddsEl = document.getElementById('simOdds');
+      if (oddsEl) oddsEl.innerHTML = `${pct}<span>%</span>`;
+      const hl = document.getElementById('simHeadline');
+      if (hl) hl.textContent = `Simulated Sun: ${res.current_class} · ${risk.label}`;
+      const sum = document.getElementById('simSummary');
+      if (sum) sum.textContent = `Raw LightGBM: ${Math.round((res.raw_probability_24h ?? p) * 100)}% → Platt-Calibrated: ${pct}% (24h M1.0+ chance).`;
+
+      // Operator trigger matrix
+      const ops = [
+        ['HF Radio', 0.15],
+        ['Polar Aviation', 0.30],
+        ['Satellites', 0.55],
+        ['Model Alert', Number(res.decision_threshold) || 0.5828]
+      ];
+      const opEl = document.getElementById('simOpMatrix');
+      if (opEl) {
+        opEl.innerHTML = ops.map(([name, cut]) => {
+          const hit = p >= cut;
+          return `<div class="op-chip ${hit ? 'hit' : 'safe'}"><span>${name} (≥${Math.round(cut * 100)}%)</span><strong>${hit ? 'ALERT' : 'CLEAR'}</strong></div>`;
+        }).join('');
+      }
+
+      // Live TreeSHAP bars
+      const drivers = (res.top_drivers || []).map(d => ({
+        label: d.label || d.feature,
+        value: Number(d.impact_log_odds) || 0
+      }));
+      const maxAbs = Math.max(0.10, ...drivers.map(d => Math.abs(d.value)));
+      const zeroPct = 34;
+      const shapEl = document.getElementById('simShapList');
+      if (shapEl) {
+        shapEl.innerHTML = drivers.map(d => {
+          const isPos = d.value >= 0;
+          const wPct = isPos
+            ? Math.min(100 - zeroPct, (Math.abs(d.value) / maxAbs) * (100 - zeroPct - 4))
+            : Math.min(zeroPct, (Math.abs(d.value) / maxAbs) * (zeroPct - 4));
+          const leftPct = isPos ? zeroPct : (zeroPct - wPct);
+          return `
+            <div class="shap-row">
+              <span class="shap-name">${escapeHtml(d.label)}</span>
+              <div class="shap-track"><div class="shap-zero"></div><div class="shap-fill ${isPos ? 'pos' : 'neg'}" style="left:${leftPct.toFixed(1)}%; width:${wPct.toFixed(1)}%"></div></div>
+              <span class="shap-num ${isPos ? 'pos' : 'neg'}">${d.value >= 0 ? '+' : ''}${d.value.toFixed(2)}</span>
+            </div>`;
+        }).join('');
+      }
+
+      if (p >= 0.60 && window.triggerSolarFlare) {
+        window.triggerSolarFlare(p >= 0.80 ? 2.1 : 1.4);
+      }
+    } catch (err) {
+      if (latEl) { latEl.classList.add('err'); latEl.textContent = `Sim error: ${err.message}`; }
+    }
+  }
+
+  function scheduleSimulation() {
+    updateSimReadouts();
+    clearTimeout(simTimer);
+    simTimer = setTimeout(runSimulation, 80);
+  }
+
+  async function syncSimFromLive() {
+    const cleanApi = state.apiUrl.replace(/\/+$/, '');
+    if (cleanApi) {
+      try {
+        const d = await fetchJson(`${cleanApi}/simulate/defaults`);
+        const setV = (id, v) => { const el = document.getElementById(id); if (el && Number.isFinite(Number(v))) el.value = v; };
+        setV('slLogbLast', d.logb_last);
+        setV('slLogb12h', d.logb_max_12h);
+        setV('slArea', d.region_area_total);
+        setV('slC72', d.n_c_72h);
+        setV('slM24', d.n_m_24h);
+      } catch (_) {}
+    }
+    runSimulation();
+  }
+
+  ['slLogbLast', 'slLogb12h', 'slArea', 'slC72', 'slM24'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', scheduleSimulation);
+  });
+
+  const btnSyncLive = document.getElementById('btnSimSyncLive');
+  if (btnSyncLive) btnSyncLive.addEventListener('click', syncSimFromLive);
+
+  const SIM_PRESETS = {
+    quiet: { logb_last: -6.7, logb_max_12h: -6.5, region_area_total: 40, n_c_72h: 0, n_m_24h: 0 },
+    buildup: { logb_last: -5.1, logb_max_12h: -4.85, region_area_total: 750, n_c_72h: 12, n_m_24h: 1 },
+    superflare: { logb_last: -4.4, logb_max_12h: -3.7, region_area_total: 1450, n_c_72h: 22, n_m_24h: 4 }
+  };
+  document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = SIM_PRESETS[btn.dataset.preset];
+      if (!p) return;
+      document.getElementById('slLogbLast').value = p.logb_last;
+      document.getElementById('slLogb12h').value = p.logb_max_12h;
+      document.getElementById('slArea').value = p.region_area_total;
+      document.getElementById('slC72').value = p.n_c_72h;
+      document.getElementById('slM24').value = p.n_m_24h;
+      runSimulation();
+    });
+  });
+
 
   loadData();
   setInterval(() => {

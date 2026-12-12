@@ -8,6 +8,7 @@ from functools import lru_cache
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
+from pydantic import BaseModel, Field
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.backend.inference import (
@@ -63,14 +64,56 @@ def _extract_replay_flux(storm: dict[str, Any]) -> float:
 
 def _format_replay_prediction(storm: dict[str, Any]) -> dict[str, Any]:
     """Return a Historical Storm Replay in the exact same JSON schema as live GET /predict."""
+    from datetime import datetime, timedelta
+
     current_flux = _extract_replay_flux(storm)
     pred = dict(storm["prediction"])
+    timeline = storm.get("timeline", [])
+    snap_ts = storm["snapshot_timestamp_utc"]
+
+    # Derive real 24h persistence & optional short-band hardness from the replay timeline
+    persistence_24h = None
+    current_xrsa = None
+    hardness_ratio = None
+    hardness_change_6h = None
+    try:
+        snap_dt = datetime.fromisoformat(snap_ts.replace("Z", "+00:00"))
+        win_24h_start = snap_dt - timedelta(hours=24)
+        win_6h_target = snap_dt - timedelta(hours=6)
+        fluxes_24h = []
+        ratio_6h = None
+        for pt in timeline:
+            ts = pt.get("timestamp_utc")
+            if not ts:
+                continue
+            dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+            b_val = pt.get("xrsb_flux")
+            a_val = pt.get("xrsa_flux")
+            if win_24h_start <= dt <= snap_dt and b_val is not None:
+                fluxes_24h.append(float(b_val))
+            if ts == snap_ts and a_val is not None and b_val:
+                current_xrsa = float(a_val)
+                hardness_ratio = round(current_xrsa / float(b_val), 4)
+            if a_val is not None and b_val and abs((dt - win_6h_target).total_seconds()) <= 3600:
+                ratio_6h = float(a_val) / float(b_val)
+        if fluxes_24h:
+            persistence_24h = max(fluxes_24h) >= 1e-5
+        if hardness_ratio is not None and ratio_6h and ratio_6h > 0:
+            hardness_change_6h = round(((hardness_ratio - ratio_6h) / ratio_6h) * 100.0, 1)
+    except Exception:
+        pass
+
+    benchmarks = dict(pred.get("benchmarks") or {})
+    if benchmarks.get("persistence_m_last_24h") is None and persistence_24h is not None:
+        benchmarks["persistence_m_last_24h"] = persistence_24h
+    pred["benchmarks"] = benchmarks
+
     return {
-        "timestamp_utc": storm["snapshot_timestamp_utc"],
+        "timestamp_utc": snap_ts,
         "current_flux_xrsb": current_flux,
-        "current_flux_xrsa": None,
-        "current_hardness_ratio": None,
-        "hardness_change_6h_pct": None,
+        "current_flux_xrsa": current_xrsa,
+        "current_hardness_ratio": hardness_ratio,
+        "hardness_change_6h_pct": hardness_change_6h,
         "current_class": flux_to_flare_class(current_flux),
         "model_status": "loaded",
         "data_source": "replay",
@@ -103,7 +146,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=False,
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -113,7 +156,7 @@ def root() -> dict[str, Any]:
     return {
         "service": "FlareCast Live API",
         "status": "ok",
-        "endpoints": ["/health", "/predict", "/history", "/metrics", "/replays", "/docs"],
+        "endpoints": ["/health", "/predict", "/simulate", "/history", "/metrics", "/replays", "/docs"],
     }
 
 
@@ -215,3 +258,33 @@ def get_replay_detail(storm_id: str) -> dict[str, Any]:
         "prediction": _format_replay_prediction(storm),
         "timeline": storm.get("timeline", []),
     }
+
+
+class SimulateRequest(BaseModel):
+    logb_last: float = Field(default=-6.0, ge=-8.5, le=-3.0)
+    logb_max_12h: float = Field(default=-5.6, ge=-8.5, le=-3.0)
+    region_area_total: float = Field(default=350.0, ge=0.0, le=5000.0)
+    n_c_72h: float = Field(default=4.0, ge=0.0, le=100.0)
+    n_m_24h: float = Field(default=0.0, ge=0.0, le=30.0)
+    hardness_ratio: float | None = Field(default=None, ge=0.005, le=1.5)
+    use_live_base: bool = Field(default=True)
+
+
+@app.get("/simulate/defaults")
+def get_simulate_defaults() -> dict[str, float]:
+    """Return live GOES/SRS feature defaults to initialize the What-If Solar Physics Lab."""
+    return inference_engine.get_simulation_defaults()
+
+
+@app.post("/simulate")
+def post_simulate(req: SimulateRequest) -> dict[str, Any]:
+    """Run real-time calibrated LightGBM + TreeSHAP inference on custom solar physics inputs."""
+    return inference_engine.simulate_scenario(
+        logb_last=req.logb_last,
+        logb_max_12h=req.logb_max_12h,
+        region_area_total=req.region_area_total,
+        n_c_72h=req.n_c_72h,
+        n_m_24h=req.n_m_24h,
+        hardness_ratio=req.hardness_ratio,
+        use_live_base=req.use_live_base,
+    )
