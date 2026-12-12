@@ -81,70 +81,90 @@
           "bin_high": 0.1,
           "count": 92,
           "mean_predicted": 0.055,
-          "observed_frequency": 0.0
+          "observed_frequency": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0401
         },
         {
           "bin_low": 0.1,
           "bin_high": 0.2,
           "count": 156,
           "mean_predicted": 0.155,
-          "observed_frequency": 0.2244
+          "observed_frequency": 0.2244,
+          "ci_low": 0.166,
+          "ci_high": 0.296
         },
         {
           "bin_low": 0.2,
           "bin_high": 0.3,
           "count": 230,
           "mean_predicted": 0.2529,
-          "observed_frequency": 0.2739
+          "observed_frequency": 0.2739,
+          "ci_low": 0.2203,
+          "ci_high": 0.3349
         },
         {
           "bin_low": 0.3,
           "bin_high": 0.4,
           "count": 286,
           "mean_predicted": 0.3492,
-          "observed_frequency": 0.2378
+          "observed_frequency": 0.2378,
+          "ci_low": 0.1921,
+          "ci_high": 0.2904
         },
         {
           "bin_low": 0.4,
           "bin_high": 0.5,
           "count": 715,
           "mean_predicted": 0.4576,
-          "observed_frequency": 0.3888
+          "observed_frequency": 0.3888,
+          "ci_low": 0.3538,
+          "ci_high": 0.425
         },
         {
           "bin_low": 0.5,
           "bin_high": 0.6,
           "count": 1055,
           "mean_predicted": 0.5526,
-          "observed_frequency": 0.5431
+          "observed_frequency": 0.5431,
+          "ci_low": 0.513,
+          "ci_high": 0.573
         },
         {
           "bin_low": 0.6,
           "bin_high": 0.7,
           "count": 1476,
           "mean_predicted": 0.6485,
-          "observed_frequency": 0.7005
+          "observed_frequency": 0.7005,
+          "ci_low": 0.6767,
+          "ci_high": 0.7234
         },
         {
           "bin_low": 0.7,
           "bin_high": 0.8,
           "count": 1482,
           "mean_predicted": 0.7506,
-          "observed_frequency": 0.7794
+          "observed_frequency": 0.7794,
+          "ci_low": 0.7575,
+          "ci_high": 0.7997
         },
         {
           "bin_low": 0.8,
           "bin_high": 0.9,
           "count": 2606,
           "mean_predicted": 0.8538,
-          "observed_frequency": 0.8849
+          "observed_frequency": 0.8849,
+          "ci_low": 0.8721,
+          "ci_high": 0.8966
         },
         {
           "bin_low": 0.9,
           "bin_high": 1.0,
           "count": 639,
           "mean_predicted": 0.917,
-          "observed_frequency": 0.9656
+          "observed_frequency": 0.9656,
+          "ci_low": 0.9484,
+          "ci_high": 0.9772
         }
       ]
     },
@@ -184,70 +204,90 @@
           "bin_high": 0.1,
           "count": 154,
           "mean_predicted": 0.0544,
-          "observed_frequency": 0.1039
+          "observed_frequency": 0.1039,
+          "ci_low": 0.065,
+          "ci_high": 0.1621
         },
         {
           "bin_low": 0.1,
           "bin_high": 0.2,
           "count": 258,
           "mean_predicted": 0.1537,
-          "observed_frequency": 0.2519
+          "observed_frequency": 0.2519,
+          "ci_low": 0.2029,
+          "ci_high": 0.3083
         },
         {
           "bin_low": 0.2,
           "bin_high": 0.3,
           "count": 298,
           "mean_predicted": 0.2485,
-          "observed_frequency": 0.2148
+          "observed_frequency": 0.2148,
+          "ci_low": 0.1719,
+          "ci_high": 0.2649
         },
         {
           "bin_low": 0.3,
           "bin_high": 0.4,
           "count": 652,
           "mean_predicted": 0.3592,
-          "observed_frequency": 0.3696
+          "observed_frequency": 0.3696,
+          "ci_low": 0.3334,
+          "ci_high": 0.4073
         },
         {
           "bin_low": 0.4,
           "bin_high": 0.5,
           "count": 980,
           "mean_predicted": 0.4525,
-          "observed_frequency": 0.4959
+          "observed_frequency": 0.4959,
+          "ci_low": 0.4647,
+          "ci_high": 0.5272
         },
         {
           "bin_low": 0.5,
           "bin_high": 0.6,
           "count": 1276,
           "mean_predicted": 0.55,
-          "observed_frequency": 0.7006
+          "observed_frequency": 0.7006,
+          "ci_low": 0.6749,
+          "ci_high": 0.7251
         },
         {
           "bin_low": 0.6,
           "bin_high": 0.7,
           "count": 1211,
           "mean_predicted": 0.6475,
-          "observed_frequency": 0.7523
+          "observed_frequency": 0.7523,
+          "ci_low": 0.7272,
+          "ci_high": 0.7758
         },
         {
           "bin_low": 0.7,
           "bin_high": 0.8,
           "count": 1547,
           "mean_predicted": 0.7556,
-          "observed_frequency": 0.8209
+          "observed_frequency": 0.8209,
+          "ci_low": 0.8011,
+          "ci_high": 0.8392
         },
         {
           "bin_low": 0.8,
           "bin_high": 0.9,
           "count": 2106,
           "mean_predicted": 0.8484,
-          "observed_frequency": 0.915
+          "observed_frequency": 0.915,
+          "ci_low": 0.9023,
+          "ci_high": 0.9262
         },
         {
           "bin_low": 0.9,
           "bin_high": 1.0,
           "count": 255,
           "mean_predicted": 0.9128,
-          "observed_frequency": 1.0
+          "observed_frequency": 1.0,
+          "ci_low": 0.9852,
+          "ci_high": 1.0
         }
       ]
     },
@@ -310,7 +350,55 @@
       "fn": 1259
     },
     "climatology_2023_brier": 0.2582,
-    "brier_skill_vs_persistence": 0.2163
+    "brier_skill_vs_persistence": 0.2163,
+    "confidence_intervals_95": {
+      "method": "non_overlapping_block_bootstrap",
+      "block_hours": 72,
+      "n_blocks": 121,
+      "n_resamples": 1000,
+      "flarecast_calibrated": {
+        "brier_score_ci": [
+          0.1438,
+          0.183
+        ],
+        "brier_skill_vs_persistence_ci": [
+          0.1443,
+          0.2838
+        ],
+        "brier_skill_vs_clim_ci": [
+          0.2877,
+          0.447
+        ],
+        "roc_auc_ci": [
+          0.732,
+          0.8336
+        ],
+        "tss_ci": [
+          0.32,
+          0.52
+        ]
+      },
+      "persistence": {
+        "brier_score_ci": [
+          0.1943,
+          0.2203
+        ],
+        "roc_auc_ci": [
+          0.6318,
+          0.739
+        ],
+        "tss_binary_ci": [
+          0.2636,
+          0.478
+        ]
+      },
+      "climatology_2023": {
+        "brier_score_ci": [
+          0.2559,
+          0.2602
+        ]
+      }
+    }
   },
   "top_global_features": [
     {

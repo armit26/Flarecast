@@ -59,3 +59,17 @@ def test_storm_replays_valid():
         by_id["oct_2024_x9_superflare"]["prediction"]["probability_24h"]
         > by_id["quiet_2024_baseline"]["prediction"]["probability_24h"]
     )
+
+
+def test_slide_charts_and_bootstrap_cis_valid():
+    assert Path("models/solar_cycle_surge.png").exists()
+    assert Path("models/feature_importance.png").exists()
+    metrics = json.loads(Path("models/metrics.json").read_text())
+    ev = metrics["test_2024_evaluation"]
+    ci = ev["confidence_intervals_95"]["flarecast_calibrated"]
+    cal = ev["flarecast_calibrated"]
+
+    assert ci["brier_score_ci"][0] <= cal["brier_score"] <= ci["brier_score_ci"][1]
+    assert ci["brier_skill_vs_persistence_ci"][0] > 0.0
+    for b in cal["reliability_bins"]:
+        assert 0.0 <= b["ci_low"] <= b["observed_frequency"] <= b["ci_high"] <= 1.0
