@@ -9,7 +9,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import pandas as pd
 
 from flarefeat.cleaning import clean_satellite
@@ -180,6 +179,32 @@ class InferenceEngine:
         latest_xrsa_raw = valid_xrs["xrsa"].iloc[-1]
         current_xrsa = float(latest_xrsa_raw) if pd.notna(latest_xrsa_raw) else None
 
+        # Heating signal: spectral hardness ratio (0.5-4 A / 1-8 A) and % change vs 6h median baseline
+        raw_hardness_ratio: float | None = (
+            current_xrsa / current_xrsb
+            if (current_xrsa is not None and current_xrsb > 0)
+            else None
+        )
+        current_hardness_ratio: float | None = (
+            round(raw_hardness_ratio, 6) if raw_hardness_ratio is not None else None
+        )
+        hardness_change_6h_pct: float | None = None
+        if raw_hardness_ratio is not None:
+            valid_ratio_df = valid_xrs.dropna(subset=["xrsa", "xrsb"])
+            valid_ratio_df = valid_ratio_df[
+                (valid_ratio_df["xrsa"] > 0) & (valid_ratio_df["xrsb"] > 0)
+            ]
+            win_6h = valid_ratio_df.loc[
+                valid_ratio_df.index >= (latest_ts - pd.Timedelta(hours=6))
+            ]
+            if len(win_6h) >= 2:
+                baseline_6h = float((win_6h["xrsa"] / win_6h["xrsb"]).median())
+                if baseline_6h > 0 and math.isfinite(baseline_6h):
+                    hardness_change_6h_pct = round(
+                        ((raw_hardness_ratio - baseline_6h) / baseline_6h) * 100.0,
+                        2,
+                    )
+
         # Keep last 72h of 1-min cleaned flux in SQLite so /history?hours=24..72 works offline
         cutoff_ts = latest_ts - pd.Timedelta(hours=72)
         recent_xrs = valid_xrs.loc[valid_xrs.index >= cutoff_ts]
@@ -219,6 +244,8 @@ class InferenceEngine:
             "feature_hour_utc": format_utc_iso(valid_feats.index[-1]),
             "current_flux_xrsb": current_xrsb,
             "current_flux_xrsa": current_xrsa,
+            "current_hardness_ratio": current_hardness_ratio,
+            "hardness_change_6h_pct": hardness_change_6h_pct,
             "current_class": flux_to_flare_class(current_xrsb),
             "model_status": status,
             "data_source": data_source,

@@ -305,6 +305,15 @@ class NoaaPoller:
 
             effective_source = "live" if live_flags.get("xrays", False) else "cached"
 
+            # Fast path when completely offline (Wi-Fi/NOAA down) and a cached prediction exists
+            if not any(live_flags.values()):
+                cached_pred, cached_updated = self.store.get_latest_prediction()
+                if cached_pred is not None:
+                    self.data_source = "cached"
+                    self.last_updated_utc = cached_updated
+                    cached_pred["data_source"] = "cached"
+                    return cached_pred
+
             if not payloads.get("xrays"):
                 cached_pred, cached_updated = self.store.get_latest_prediction()
                 self.data_source = "cached"
@@ -353,29 +362,46 @@ class NoaaPoller:
         if poll_immediately and not self._stop_event.is_set():
             try:
                 await self.poll_once()
+            except asyncio.CancelledError:
+                raise
             except Exception:
-                logger.exception("Unhandled error during background startup poll.")
+                logger.exception("Unexpected error during initial background poll.")
+
         while not self._stop_event.is_set():
             try:
                 await asyncio.wait_for(self._stop_event.wait(), timeout=self.interval_seconds)
             except asyncio.TimeoutError:
                 try:
                     await self.poll_once()
+                except asyncio.CancelledError:
+                    raise
                 except Exception:
-                    logger.exception("Unhandled error in scheduled poll; continuing loop.")
+                    logger.exception("Unexpected error during scheduled 60s poll.")
 
     async def start(self) -> None:
-        """Start poller immediately (non-blocking if SQLite cache already exists)."""
+        """Boot in <1s from SQLite cache if populated; poll immediately in background."""
         self._stop_event.clear()
-        cached_pred, _ = self.store.get_latest_prediction()
+        cached_pred, cached_updated = self.store.get_latest_prediction()
         if cached_pred is not None:
+            self.last_updated_utc = cached_updated
+            self.data_source = "cached"
+            for name in NOAA_FEEDS:
+                self.feed_status[name] = (
+                    "cached" if self.store.get_raw_feed(name) is not None else "unavailable"
+                )
+            logger.info(
+                "Warm boot from SQLite cache (last_updated_utc=%s); polling NOAA in background.",
+                cached_updated,
+            )
             self._task = asyncio.create_task(
-                self._run_loop(poll_immediately=True), name="noaa-swpc-poller"
+                self._run_loop(poll_immediately=True),
+                name="noaa-swpc-poller",
             )
         else:
             await self.poll_once()
             self._task = asyncio.create_task(
-                self._run_loop(poll_immediately=False), name="noaa-swpc-poller"
+                self._run_loop(poll_immediately=False),
+                name="noaa-swpc-poller",
             )
 
     async def stop(self) -> None:
