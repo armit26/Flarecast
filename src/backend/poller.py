@@ -349,18 +349,34 @@ class NoaaPoller:
             )
             return prediction
 
-    async def _run_loop(self) -> None:
+    async def _run_loop(self, poll_immediately: bool = False) -> None:
+        if poll_immediately and not self._stop_event.is_set():
+            try:
+                await self.poll_once()
+            except Exception:
+                logger.exception("Unhandled error during background startup poll.")
         while not self._stop_event.is_set():
             try:
                 await asyncio.wait_for(self._stop_event.wait(), timeout=self.interval_seconds)
             except asyncio.TimeoutError:
-                await self.poll_once()
+                try:
+                    await self.poll_once()
+                except Exception:
+                    logger.exception("Unhandled error in scheduled poll; continuing loop.")
 
     async def start(self) -> None:
-        """Poll immediately on startup, then repeat every 60 seconds."""
+        """Start poller immediately (non-blocking if SQLite cache already exists)."""
         self._stop_event.clear()
-        await self.poll_once()
-        self._task = asyncio.create_task(self._run_loop(), name="noaa-swpc-poller")
+        cached_pred, _ = self.store.get_latest_prediction()
+        if cached_pred is not None:
+            self._task = asyncio.create_task(
+                self._run_loop(poll_immediately=True), name="noaa-swpc-poller"
+            )
+        else:
+            await self.poll_once()
+            self._task = asyncio.create_task(
+                self._run_loop(poll_immediately=False), name="noaa-swpc-poller"
+            )
 
     async def stop(self) -> None:
         self._stop_event.set()

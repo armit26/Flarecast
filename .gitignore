@@ -15,6 +15,7 @@ data/processed/*
 *.nc
 *.csv
 *.db
-*.sqlite3data/live_cache.db
+*.sqlite3
+data/live_cache.db
 data/live_cache.db-wal
 data/live_cache.db-shm
