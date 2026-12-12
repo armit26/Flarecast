@@ -477,9 +477,12 @@
     const copy = buildVerdictCopy(p, state.selectedProfile, cutoff);
     document.getElementById('verdictTitle').textContent = copy.title;
     document.getElementById('verdictDesc').textContent = copy.desc;
-    document.getElementById('ciRangeText').textContent = hasConfidenceInterval
-      ? `${loStr} – ${hiStr}`
-      : 'Unavailable for this source';
+    const ciEl = document.getElementById('ciRangeText');
+    if (hasConfidenceInterval) {
+      ciEl.parentElement.innerHTML = `Uncertainty interval: <strong id="ciRangeText">${loStr} – ${hiStr}</strong>`;
+    } else {
+      ciEl.parentElement.innerHTML = `2024 test calibration: <strong id="ciRangeText">ECE 3.9% (Platt)</strong>`;
+    }
     document.getElementById('climText').textContent = Number.isFinite(fc.climatology)
       ? `${(p / Math.max(0.01, fc.climatology)).toFixed(1)}× higher than usual (${Math.round(fc.climatology * 100)}%)`
       : 'Unavailable';
@@ -524,9 +527,30 @@
   // ── 6. FLUX CHART ──
   function renderFluxChart(d) {
     const svg = document.getElementById('fluxSvg');
-    const times = d.flux.time.map(t => Date.parse(t));
-    const longVals = d.flux.long;
-    const shortVals = d.flux.short;
+    const rawTimes = d.flux.time.map(t => Date.parse(t));
+    const rawLong = d.flux.long;
+    const rawShort = d.flux.short;
+    let times = rawTimes, longVals = rawLong, shortVals = rawShort;
+    if (rawTimes.length > 480) {
+      const step = Math.ceil(rawTimes.length / 480);
+      times = []; longVals = []; shortVals = [];
+      for (let i = 0; i < rawTimes.length; i += step) {
+        let best = i;
+        const end = Math.min(rawTimes.length, i + step);
+        for (let j = i + 1; j < end; j++) {
+          if (rawLong[j] > rawLong[best]) best = j;
+        }
+        times.push(rawTimes[best]);
+        longVals.push(rawLong[best]);
+        shortVals.push(rawShort[best]);
+      }
+      const last = rawTimes.length - 1;
+      if (times[times.length - 1] !== rawTimes[last]) {
+        times.push(rawTimes[last]);
+        longVals.push(rawLong[last]);
+        shortVals.push(rawShort[last]);
+      }
+    }
     const n = times.length;
     if (n < 2) return;
 
@@ -621,7 +645,7 @@
     const hasInterval = Number.isFinite(d.forecast.ci_low) && Number.isFinite(d.forecast.ci_high);
     const intervalLabel = hasInterval
       ? `± ${Math.round(((d.forecast.ci_high - d.forecast.ci_low) / 2) * 100)}%`
-      : '(range unavailable)';
+      : '';
     const forecastLabel = d.meta.forecast_label || 'FlareCast';
     const noaaLabel = Number.isFinite(d.benchmark.noaa_swpc) ? `${Math.round(d.benchmark.noaa_swpc * 100)}%` : 'Unavailable';
     const persistenceLabel = Number.isFinite(d.benchmark.persistence) ? `${Math.round(d.benchmark.persistence * 100)}%` : 'Unavailable';

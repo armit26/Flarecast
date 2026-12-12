@@ -70,8 +70,8 @@ body {
 
 .glass {
   background: var(--glass-bg);
-  backdrop-filter: blur(22px) saturate(130%);
-  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  backdrop-filter: blur(6px) saturate(130%);
+  -webkit-backdrop-filter: blur(6px) saturate(130%);
   border: 1px solid var(--glass-border);
   border-radius: 18px;
   box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.85);
@@ -828,7 +828,7 @@ body {
 .tooltip {
   position: fixed;
   background: rgba(4, 9, 18, 0.94);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(6px);
   color: var(--text);
   padding: 9px 13px;
   border-radius: 10px;

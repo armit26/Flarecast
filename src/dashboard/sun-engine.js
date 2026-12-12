@@ -1,21 +1,17 @@
 /* ═══════════════════════════════════════════════════════════════════
-   FLARECAST · PHOTOGRAPHIC BLURRED SUN & CURVED PLASMA FLARES
-   - Centered on the left edge (half-disc visible, ~1/4 viewport width)
-   - Fine solar granulation + realistic small sunspot pores (no bullseye)
-   - Multi-strand tapered curved magnetic coronal loops & streamers
+   FLARECAST · LIGHTWEIGHT ROTATING SUN & CURVED PLASMA FLARES
+   Zero ctx.filter per-frame blurs; native Bézier glow layers @ 30fps
    ═══════════════════════════════════════════════════════════════════ */
-
 (function () {
   const canvas = document.getElementById('cosmos-canvas');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-
-  let W = 0, H = 0, DPR = 1;
+  const ctx = canvas.getContext('2d', { alpha: true });
+  let W = 0, H = 0;
   let sunX = 0, sunY = 0, sunR = 280;
 
   // ── 1. SEAMLESS PROCEDURAL SOLAR GRANULATION + SMALL PORE CLUSTERS ──
-  const TEX_W = 420;
-  const TEX_H = 210;
+  const TEX_W = 320;
+  const TEX_H = 160;
   const texData = new Float32Array(TEX_W * TEX_H);
 
   function hash2(ix, iy, periodX) {
@@ -37,12 +33,9 @@
     const n10 = hash2(x0 + 1, y0, freqX);
     const n01 = hash2(x0, y0 + 1, freqX);
     const n11 = hash2(x0 + 1, y0 + 1, freqX);
-    const nx0 = n00 + (n10 - n00) * sx;
-    const nx1 = n01 + (n11 - n01) * sx;
-    return nx0 + (nx1 - nx0) * sy;
+    return (n00 + (n10 - n00) * sx) + ((n01 + (n11 - n01) * sx) - (n00 + (n10 - n00) * sx)) * sy;
   }
 
-  // Subtle realistic active-region sunspot pore clusters (small, irregular, no circular halos)
   const pores = [
     { u: 0.14, v: 0.43, rx: 0.011, ry: 0.014, depth: 0.52 },
     { u: 0.155, v: 0.44, rx: 0.007, ry: 0.008, depth: 0.36 },
@@ -58,22 +51,16 @@
       const v = y / TEX_H;
       for (let x = 0; x < TEX_W; x++) {
         const u = x / TEX_W;
-        // Domain-warped convective granulation for organic plasma cells
         const warpU = u + 0.018 * (smoothNoise(u, v, 10, 5) - 0.5);
         const warpV = v + 0.018 * (smoothNoise(u + 0.37, v + 0.19, 10, 5) - 0.5);
-
         let val =
           0.38 * smoothNoise(warpU, warpV, 16, 8) +
           0.32 * smoothNoise(warpU, warpV, 36, 18) +
           0.20 * smoothNoise(warpU, warpV, 72, 36) +
           0.10 * smoothNoise(warpU, warpV, 128, 64);
-
-        // Subtle bright active-region magnetic plage (irregular noise-modulated, never circular)
         const plageMask = Math.max(0, smoothNoise(u, v, 12, 6) - 0.58) * 1.4;
         const eqBand = Math.exp(-Math.pow((v - 0.5) / 0.22, 2));
         val += plageMask * eqBand * 0.22;
-
-        // Small clustered sunspot pores
         for (const p of pores) {
           let du = Math.abs(u - p.u);
           if (du > 0.5) du = 1 - du;
@@ -89,16 +76,16 @@
     }
   })();
 
-  // Offscreen sphere projection (240x240) upscaled with soft optical blur
-  const DISC_SZ = 240;
+  // 128x128 offscreen sphere naturally produces soft optical blur on upscale (zero filter cost)
+  const DISC_SZ = 128;
   const discCanvas = document.createElement('canvas');
   discCanvas.width = DISC_SZ;
   discCanvas.height = DISC_SZ;
   const discCtx = discCanvas.getContext('2d');
   const discImg = discCtx.createImageData(DISC_SZ, DISC_SZ);
-
   const half = DISC_SZ / 2;
   const sphereLUT = [];
+
   for (let py = 0; py < DISC_SZ; py++) {
     const ny = (py - half) / (half - 2);
     for (let px = 0; px < DISC_SZ; px++) {
@@ -108,9 +95,10 @@
         const nz = Math.sqrt(1.0 - r2);
         const lat = Math.asin(ny);
         const lon = Math.atan2(nx, nz);
-        const limb = Math.pow(nz, 0.56); // deeper atmospheric limb darkening
+        const limb = Math.pow(nz, 0.56);
+        const edgeFade = r2 > 0.86 ? Math.max(0, (1.0 - r2) / 0.14) : 1.0;
         const ty = Math.min(TEX_H - 1, Math.max(0, Math.floor(((lat / Math.PI) + 0.5) * TEX_H)));
-        sphereLUT.push({ idx: (py * DISC_SZ + px) * 4, lon, ty, limb });
+        sphereLUT.push({ idx: (py * DISC_SZ + px) * 4, lon, ty, limb, alpha: Math.round(edgeFade * 255) });
       }
     }
   }
@@ -119,34 +107,28 @@
     const data = discImg.data;
     const TWO_PI = Math.PI * 2;
     for (let i = 0; i < sphereLUT.length; i++) {
-      const { idx, lon, ty, limb } = sphereLUT[i];
+      const { idx, lon, ty, limb, alpha } = sphereLUT[i];
       let u = ((lon + rotAngle) / TWO_PI) % 1;
       if (u < 0) u += 1;
       const tx = Math.floor(u * TEX_W) % TEX_W;
       const g = texData[ty * TEX_W + tx];
-
-      // Natural solar photosphere color temperature (incandescent white-gold core -> deep burnt orange limb)
       const heat = Math.max(0, Math.min(1.12, (0.36 + g * 0.74) * (0.28 + 0.76 * limb)));
-      const r = Math.min(255, Math.floor(255 * Math.pow(heat, 0.55)));
-      const gr = Math.min(255, Math.floor(228 * Math.pow(heat, 1.38)));
-      const b = Math.min(255, Math.floor(158 * Math.pow(heat, 2.75)));
-
-      data[idx] = r;
-      data[idx + 1] = gr;
-      data[idx + 2] = b;
-      data[idx + 3] = 255;
+      data[idx] = Math.min(255, Math.floor(255 * Math.pow(heat, 0.55)));
+      data[idx + 1] = Math.min(255, Math.floor(228 * Math.pow(heat, 1.38)));
+      data[idx + 2] = Math.min(255, Math.floor(158 * Math.pow(heat, 2.75)));
+      data[idx + 3] = alpha;
     }
     discCtx.putImageData(discImg, 0, 0);
   }
 
   // ── 2. MINIMALISTIC STARFIELD ──
-  const stars = Array.from({ length: 130 }, () => {
+  const stars = Array.from({ length: 110 }, () => {
     const roll = Math.random();
     const color = roll > 0.90 ? '#6ee7b7' : (roll > 0.50 ? '#bae6fd' : '#f8fafc');
     return {
       rx: Math.random(),
       ry: Math.random(),
-      r: 0.45 + Math.random() * 1.15,
+      r: 0.5 + Math.random() * 1.1,
       alpha: 0.14 + Math.random() * 0.50,
       speed: 0.35 + Math.random() * 1.4,
       phase: Math.random() * Math.PI * 2,
@@ -154,41 +136,22 @@
     };
   });
 
-  // ── 3. TAPERED CURVED MAGNETIC CORONAL PROMINENCES ──
+  // ── 3. CURVED MAGNETIC CORONAL PROMINENCES (NATIVE BÉZIER GLOWS) ──
   const arcs = [];
   const streamers = [];
-
-  function cubicPt(p0, c1, c2, p3, t) {
-    const mt = 1 - t;
-    const mt2 = mt * mt;
-    const t2 = t * t;
-    return {
-      x: mt2 * mt * p0.x + 3 * mt2 * t * c1.x + 3 * mt * t2 * c2.x + t2 * t * p3.x,
-      y: mt2 * mt * p0.y + 3 * mt2 * t * c1.y + 3 * mt * t2 * c2.y + t2 * t * p3.y
-    };
-  }
 
   function spawnCoronalArc(intensity = 1, forcedAngle = null) {
     const center = forcedAngle !== null ? forcedAngle : ((Math.random() - 0.5) * Math.PI * 0.78);
     const span = (0.06 + Math.random() * 0.11) * Math.min(1.4, 0.8 + intensity * 0.3);
-    const a1 = center - span * 0.5;
-    const a2 = center + span * 0.5;
-    const archHeight = (0.11 + Math.random() * 0.22) * intensity;
-    const lean = (Math.random() - 0.5) * 0.35; // asymmetric magnetic tilt
-
-    // 3 intertwined magnetic strands per flare
     const strands = Array.from({ length: 3 }, (_, idx) => ({
       heightMul: 0.88 + idx * 0.12 + (Math.random() - 0.5) * 0.08,
-      twistOffset: (idx - 1) * 0.055 + (Math.random() - 0.5) * 0.04,
-      wobbleFreq: 2 + Math.random() * 2,
-      wobbleAmp: 0.008 + Math.random() * 0.012
+      twistOffset: (idx - 1) * 0.055 + (Math.random() - 0.5) * 0.04
     }));
-
     arcs.push({
-      a1,
-      a2,
-      archHeight,
-      lean,
+      a1: center - span * 0.5,
+      a2: center + span * 0.5,
+      archHeight: (0.11 + Math.random() * 0.22) * intensity,
+      lean: (Math.random() - 0.5) * 0.35,
       strands,
       life: 0,
       maxLife: 5.5 + Math.random() * 4.5,
@@ -197,11 +160,9 @@
   }
 
   function spawnProminenceStreamer(intensity = 1) {
-    const a = (Math.random() - 0.5) * Math.PI * 0.76;
-    const bend = (Math.random() > 0.5 ? 1 : -1) * (0.28 + Math.random() * 0.38);
     streamers.push({
-      angle: a,
-      bend,
+      angle: (Math.random() - 0.5) * Math.PI * 0.76,
+      bend: (Math.random() > 0.5 ? 1 : -1) * (0.28 + Math.random() * 0.38),
       reach: (0.26 + Math.random() * 0.36) * intensity,
       life: 0,
       maxLife: 4.5 + Math.random() * 3.5,
@@ -214,28 +175,14 @@
     arcs[i].life = 1.2 + Math.random() * 2.0;
   }
 
-  function drawTaperedStrand(p0, c1, c2, p3, wobbleFreq, wobbleAmp, maxWidth, colorFn, steps = 22) {
-    let prev = p0;
-    for (let s = 1; s <= steps; s++) {
-      const t = s / steps;
-      const pt = cubicPt(p0, c1, c2, p3, t);
-      // Organic magnetic ripple
-      const ripple = Math.sin(t * Math.PI * wobbleFreq) * Math.sin(t * Math.PI) * sunR * wobbleAmp;
-      pt.x += ripple;
-      pt.y -= ripple * 0.6;
-
-      // Thick & luminous near footpoints, wispy & fine at crest
-      const crestFade = 1 - 0.72 * Math.sin(t * Math.PI);
-      const w = Math.max(0.5, maxWidth * crestFade);
-      const alphaScale = 0.45 + 0.55 * (1 - 0.4 * Math.sin(t * Math.PI));
-
-      ctx.strokeStyle = colorFn(t, alphaScale);
-      ctx.lineWidth = w;
-      ctx.beginPath();
-      ctx.moveTo(prev.x, prev.y);
-      ctx.lineTo(pt.x, pt.y);
+  function strokeBezierGlow(p0, c1, c2, p3, layers) {
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, p3.x, p3.y);
+    for (const [width, color] of layers) {
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
       ctx.stroke();
-      prev = pt;
     }
   }
 
@@ -253,7 +200,6 @@
       }
       arc.a1 += dt * 0.005;
       arc.a2 += dt * 0.005;
-
       const prog = arc.life / arc.maxLife;
       const env = Math.sin(prog * Math.PI);
       const rise = 0.65 + 0.35 * Math.sin(Math.min(1, prog * 1.5) * Math.PI * 0.5);
@@ -263,7 +209,6 @@
         const rFoot = sunR * 0.962;
         const rApex = sunR * (1 + arc.archHeight * st.heightMul * rise);
         const phaseShift = Math.sin(timeSec * 0.9 + k * 1.7) * 0.012;
-
         const p0 = { x: sunX + Math.cos(arc.a1) * rFoot, y: sunY + Math.sin(arc.a1) * rFoot };
         const p3 = { x: sunX + Math.cos(arc.a2) * rFoot, y: sunY + Math.sin(arc.a2) * rFoot };
         const c1 = {
@@ -275,31 +220,14 @@
           y: sunY + Math.sin(arc.a2 + arc.lean * 0.5 - st.twistOffset - phaseShift) * rApex
         };
 
-        // Outer soft crimson-orange plasma sheath
-        ctx.filter = 'blur(8px)';
-        drawTaperedStrand(
-          p0, c1, c2, p3, st.wobbleFreq, st.wobbleAmp,
-          7.5 * arc.intensity,
-          (_t, a) => `rgba(234, 88, 12, ${0.26 * env * a})`
-        );
-
-        // Inner warm amber-white filament + faint ionized blue tint at crest
-        ctx.filter = 'blur(2.5px)';
-        drawTaperedStrand(
-          p0, c1, c2, p3, st.wobbleFreq, st.wobbleAmp,
-          2.6 * arc.intensity,
-          (t, a) => {
-            const crest = Math.sin(t * Math.PI);
-            const r = Math.round(255 - crest * 35);
-            const g = Math.round(196 + crest * 20);
-            const b = Math.round(110 + crest * 120);
-            return `rgba(${r}, ${g}, ${b}, ${0.42 * env * a})`;
-          }
-        );
+        strokeBezierGlow(p0, c1, c2, p3, [
+          [15 * arc.intensity, `rgba(234, 88, 12, ${(0.07 * env).toFixed(3)})`],
+          [7 * arc.intensity, `rgba(249, 115, 22, ${(0.16 * env).toFixed(3)})`],
+          [2.2 * arc.intensity, `rgba(255, 214, 145, ${(0.38 * env).toFixed(3)})`]
+        ]);
       }
     }
 
-    // Open curved prominence streamers drifting into deep blue space
     for (let i = streamers.length - 1; i >= 0; i--) {
       const s = streamers[i];
       s.life += dt;
@@ -311,7 +239,6 @@
       const env = Math.sin(prog * Math.PI);
       const r0 = sunR * 0.965;
       const rEnd = sunR * (1 + s.reach * (0.35 + 0.65 * prog));
-
       const p0 = { x: sunX + Math.cos(s.angle) * r0, y: sunY + Math.sin(s.angle) * r0 };
       const c1 = {
         x: sunX + Math.cos(s.angle + s.bend * 0.42) * (sunR * (1 + s.reach * 0.42)),
@@ -326,45 +253,35 @@
         y: sunY + Math.sin(s.angle + s.bend * 1.15) * rEnd
       };
 
-      ctx.filter = 'blur(5px)';
-      drawTaperedStrand(
-        p0, c1, c2, p3, 2.5, 0.012,
-        4.4 * s.intensity,
-        (t) => {
-          const fade = (1 - t) * env;
-          return t < 0.45
-            ? `rgba(251, 146, 60, ${0.38 * fade})`
-            : `rgba(56, 189, 248, ${0.26 * fade})`;
-        }
-      );
+      strokeBezierGlow(p0, c1, c2, p3, [
+        [10 * s.intensity, `rgba(251, 146, 60, ${(0.09 * env).toFixed(3)})`],
+        [3.2 * s.intensity, `rgba(56, 189, 248, ${(0.22 * env).toFixed(3)})`]
+      ]);
     }
-
-    ctx.filter = 'none';
     ctx.restore();
   }
 
-  // ── 4. RESIZE & ANIMATION LOOP ──
+  // ── 4. RESIZE & THROTTLED 30FPS ANIMATION LOOP ──
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
     H = window.innerHeight;
-    canvas.width = Math.floor(W * DPR);
-    canvas.height = Math.floor(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-    // Covers ~1/4 of left viewport with only the right half visible behind the glass UI
+    // 1x DPR for softly glowing backdrop saves 4x fill-rate on Retina displays
+    canvas.width = Math.max(1, Math.floor(W));
+    canvas.height = Math.max(1, Math.floor(H));
     sunR = Math.max(200, Math.min(W * 0.24, H * 0.48));
     sunX = -sunR * 0.06;
     sunY = H * 0.50;
   }
-
   window.addEventListener('resize', resize);
   resize();
 
   let rotAngle = 0;
   let loopTimer = 0;
   let lastTs = performance.now();
+  let lastDraw = 0;
+  let lastDiscUpdate = 0;
   let flashBoost = 0;
+  renderSolarDisc(0);
 
   window.triggerSolarFlare = function (intensity = 1.6) {
     for (let i = 0; i < 2; i++) spawnCoronalArc(intensity);
@@ -373,7 +290,11 @@
   };
 
   function frame(now) {
-    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    requestAnimationFrame(frame);
+    if (document.hidden || now - lastDraw < 33) return;
+    lastDraw = now;
+
+    const dt = Math.min(0.06, (now - lastTs) / 1000);
     lastTs = now;
     rotAngle += dt * 0.032;
     flashBoost = Math.max(0, flashBoost - dt * 0.4);
@@ -394,55 +315,45 @@
     }
     ctx.globalAlpha = 1;
 
-    // B. Soft blurred solar-to-space corona
-    ctx.save();
-    ctx.filter = 'blur(36px)';
-    const coronaR = sunR * (1.72 + flashBoost * 0.14);
-    const corona = ctx.createRadialGradient(sunX, sunY, sunR * 0.68, sunX, sunY, coronaR);
-    corona.addColorStop(0.00, 'rgba(255, 224, 130, 0.65)');
-    corona.addColorStop(0.28, `rgba(249, 115, 22, ${0.30 + flashBoost * 0.18})`);
-    corona.addColorStop(0.56, 'rgba(59, 130, 246, 0.14)');
-    corona.addColorStop(0.82, 'rgba(16, 185, 129, 0.05)');
+    // B. Soft solar-to-space corona (pure radial gradient, zero filter)
+    const coronaR = sunR * (1.88 + flashBoost * 0.14);
+    const corona = ctx.createRadialGradient(sunX, sunY, sunR * 0.55, sunX, sunY, coronaR);
+    corona.addColorStop(0.00, 'rgba(255, 224, 130, 0.55)');
+    corona.addColorStop(0.32, `rgba(249, 115, 22, ${(0.26 + flashBoost * 0.16).toFixed(3)})`);
+    corona.addColorStop(0.60, 'rgba(59, 130, 246, 0.12)');
+    corona.addColorStop(0.84, 'rgba(16, 185, 129, 0.04)');
     corona.addColorStop(1.00, 'rgba(2, 4, 9, 0)');
     ctx.fillStyle = corona;
     ctx.beginPath();
     ctx.arc(sunX, sunY, coronaR, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
 
-    // C. Rotating softly blurred Sun disc (drawn behind the overlapping glass UI)
-    renderSolarDisc(rotAngle);
-    ctx.save();
-    ctx.filter = 'blur(6.5px)';
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
-    ctx.clip();
+    // C. Rotating soft solar disc (re-projected ~12fps; bilinear upscaled)
+    if (now - lastDiscUpdate > 80) {
+      renderSolarDisc(rotAngle);
+      lastDiscUpdate = now;
+    }
+    ctx.imageSmoothingEnabled = true;
     ctx.drawImage(discCanvas, sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
-    ctx.restore();
 
-    // Subtle soft atmospheric edge scatter
-    ctx.save();
-    ctx.filter = 'blur(12px)';
-    const rim = ctx.createRadialGradient(sunX, sunY, sunR * 0.86, sunX, sunY, sunR * 1.08);
-    rim.addColorStop(0, 'rgba(253, 224, 71, 0)');
-    rim.addColorStop(0.55, 'rgba(249, 115, 22, 0.38)');
-    rim.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    // Subtle atmospheric edge scatter
+    const rim = ctx.createRadialGradient(sunX, sunY, sunR * 0.82, sunX, sunY, sunR * 1.12);
+    rim.addColorStop(0.0, 'rgba(253, 224, 71, 0)');
+    rim.addColorStop(0.55, 'rgba(249, 115, 22, 0.30)');
+    rim.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
     ctx.fillStyle = rim;
     ctx.beginPath();
-    ctx.arc(sunX, sunY, sunR * 1.08, 0, Math.PI * 2);
+    ctx.arc(sunX, sunY, sunR * 1.12, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
 
-    // D. Curved tapered plasma arcs & streamers
+    // D. Curved plasma arcs & streamers
     loopTimer += dt;
     if (loopTimer > 2.2) {
       loopTimer = 0;
-      if (arcs.length < 5) spawnCoronalArc(0.8 + Math.random() * 0.5);
-      if (Math.random() > 0.55 && streamers.length < 3) spawnProminenceStreamer(0.95);
+      if (arcs.length < 4) spawnCoronalArc(0.8 + Math.random() * 0.5);
+      if (Math.random() > 0.55 && streamers.length < 2) spawnProminenceStreamer(0.95);
     }
     drawCurvedFlares(dt, now * 0.001);
-
-    requestAnimationFrame(frame);
   }
 
   requestAnimationFrame(frame);
