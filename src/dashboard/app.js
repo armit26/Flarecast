@@ -918,6 +918,7 @@
       dot.addEventListener('mousemove', (e) => showTooltip(e, tooltip.textContent));
       dot.addEventListener('mouseleave', hideTooltip);
     });
+    renderThresholdExplorer(metrics);
   }
 
   // ── 10. TOOLTIP & INTERACTIONS ──
@@ -947,7 +948,12 @@
       btn.classList.add('active');
       state.activeTab = btn.dataset.tab;
       document.getElementById('viewLive').classList.toggle('hidden', state.activeTab !== 'live');
+      document.getElementById('viewSim').classList.toggle('hidden', state.activeTab !== 'sim');
       document.getElementById('viewEval').classList.toggle('hidden', state.activeTab !== 'eval');
+      if (state.activeTab === 'sim' && !state._simBooted) {
+        state._simBooted = true;
+        syncSimFromLive();
+      }
     });
   });
 
@@ -1097,6 +1103,212 @@
     state.countdown = 60;
     loadData();
   });
+
+  // ── 11. INTERACTIVE THRESHOLD & COST-LOSS EXPLORER (2024 HELD-OUT BINS) ──
+  function renderThresholdExplorer(metrics) {
+    const kpiEl = document.getElementById('threshKpis');
+    const insightEl = document.getElementById('threshInsight');
+    const slider = document.getElementById('slEvalThresh');
+    const valEl = document.getElementById('valEvalThresh');
+    if (!kpiEl || !slider || !metrics?.reliability) return;
+
+    const cut = Number(slider.value);
+    if (valEl) valEl.textContent = `${Math.round(cut * 100)}%`;
+
+    const rel = metrics.reliability;
+    let tp = 0, fp = 0, fn = 0, tn = 0, total = 0;
+    for (let i = 0; i < rel.bin_center.length; i++) {
+      const n = Number(rel.count[i]) || 0;
+      const pos = n * (Number(rel.observed[i]) || 0);
+      const neg = n - pos;
+      total += n;
+      if (rel.bin_center[i] >= cut) {
+        tp += pos;
+        fp += neg;
+      } else {
+        fn += pos;
+        tn += neg;
+      }
+    }
+    const pod = (tp + fn) > 0 ? tp / (tp + fn) : 0;
+    const pofd = (fp + tn) > 0 ? fp / (fp + tn) : 0;
+    const tss = pod - pofd;
+    const alertPct = total > 0 ? ((tp + fp) / total) * 100 : 0;
+    const baseRate = total > 0 ? (tp + fn) / total : 0.14;
+    // Richardson (2000) relative economic value at Cost/Loss ratio = cut
+    const expModel = cut * (tp + fp) / Math.max(1, total) + fn / Math.max(1, total);
+    const expClim = Math.min(cut, baseRate);
+    const expPerf = cut * baseRate;
+    const econVal = expClim > expPerf ? Math.max(0, (expClim - expModel) / (expClim - expPerf)) : 0;
+
+    kpiEl.innerHTML = `
+      <div class="kpi-tile"><span>Storms Caught (Hit Rate)</span><strong>${(pod * 100).toFixed(1)}%</strong></div>
+      <div class="kpi-tile"><span>False Alarm Rate</span><strong>${(pofd * 100).toFixed(1)}%</strong></div>
+      <div class="kpi-tile"><span>True Skill (TSS)</span><strong style="color:#38bdf8">${tss >= 0 ? '+' : ''}${tss.toFixed(3)}</strong></div>
+      <div class="kpi-tile"><span>Cost-Loss Value (C/L=${Math.round(cut * 100)}%)</span><strong style="color:#34d399">+${(econVal * 100).toFixed(1)}%</strong></div>
+    `;
+    if (insightEl) {
+      insightEl.textContent = `During 2024 Solar Maximum (${Math.round(baseRate * 100)}% M1.0+ base rate), a ${Math.round(cut * 100)}% cut-off alerts ${alertPct.toFixed(1)}% of hours, catches ${(pod * 100).toFixed(0)}% of storms, and trims decision loss by ${(econVal * 100).toFixed(0)}% vs. climatology.`;
+    }
+  }
+
+  const evalThreshSlider = document.getElementById('slEvalThresh');
+  if (evalThreshSlider) {
+    evalThreshSlider.addEventListener('input', () => renderThresholdExplorer(state.payload?.metrics || state.evaluationMetrics));
+  }
+  document.querySelectorAll('.thresh-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (evalThreshSlider) evalThreshSlider.value = btn.dataset.cut;
+      renderThresholdExplorer(state.payload?.metrics || state.evaluationMetrics);
+    });
+  });
+
+  // ── 12. WHAT-IF SOLAR PHYSICS LAB (POST /simulate) ──
+  let simTimer = null;
+  function updateSimReadouts() {
+    const lb = Number(document.getElementById('slLogbLast')?.value ?? -6.0);
+    const lb12 = Number(document.getElementById('slLogb12h')?.value ?? -5.6);
+    const area = Number(document.getElementById('slArea')?.value ?? 350);
+    const c72 = Number(document.getElementById('slC72')?.value ?? 4);
+    const m24 = Number(document.getElementById('slM24')?.value ?? 0);
+
+    const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setT('valLogbLast', `${flareClass(Math.pow(10, lb)).text} (${lb.toFixed(2)})`);
+    setT('valLogb12h', `${flareClass(Math.pow(10, lb12)).text} (${lb12.toFixed(2)})`);
+    setT('valArea', `${Math.round(area)} MSH`);
+    setT('valC72', `${Math.round(c72)} flares`);
+    setT('valM24', `${Math.round(m24)} flares`);
+    return { logb_last: lb, logb_max_12h: lb12, region_area_total: area, n_c_72h: c72, n_m_24h: m24 };
+  }
+
+  async function runSimulation() {
+    const inputs = updateSimReadouts();
+    const cleanApi = state.apiUrl.replace(/\/+$/, '');
+    const latEl = document.getElementById('simLatency');
+    if (!cleanApi) {
+      if (latEl) latEl.textContent = 'Connect FastAPI backend to simulate';
+      return;
+    }
+    try {
+      const resp = await fetch(`${cleanApi}/simulate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...inputs, use_live_base: true })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const res = await resp.json();
+      const p = Number(res.probability_24h);
+      const pct = Math.round(p * 100);
+      const risk = riskMeta(p);
+
+      if (latEl) { latEl.classList.remove('err'); latEl.textContent = `${res.inference_ms ?? '<20'} ms · ${res.model_version || 'lgbm-v2.0'}`; }
+      const pill = document.getElementById('simRiskPill');
+      if (pill) {
+        pill.className = `risk-pill ${risk.cls}`;
+        pill.textContent = `${risk.label} · ${risk.rdesc}`;
+      }
+      const oddsEl = document.getElementById('simOdds');
+      if (oddsEl) oddsEl.innerHTML = `${pct}<span>%</span>`;
+      const hl = document.getElementById('simHeadline');
+      if (hl) hl.textContent = `Simulated Sun: ${res.current_class} · ${risk.label}`;
+      const sum = document.getElementById('simSummary');
+      if (sum) sum.textContent = `Raw LightGBM: ${Math.round((res.raw_probability_24h ?? p) * 100)}% → Platt-Calibrated: ${pct}% (24h M1.0+ chance).`;
+
+      // Operator trigger matrix
+      const ops = [
+        ['HF Radio', 0.15],
+        ['Polar Aviation', 0.30],
+        ['Satellites', 0.55],
+        ['Model Alert', Number(res.decision_threshold) || 0.5828]
+      ];
+      const opEl = document.getElementById('simOpMatrix');
+      if (opEl) {
+        opEl.innerHTML = ops.map(([name, cut]) => {
+          const hit = p >= cut;
+          return `<div class="op-chip ${hit ? 'hit' : 'safe'}"><span>${name} (≥${Math.round(cut * 100)}%)</span><strong>${hit ? 'ALERT' : 'CLEAR'}</strong></div>`;
+        }).join('');
+      }
+
+      // Live TreeSHAP bars
+      const drivers = (res.top_drivers || []).map(d => ({
+        label: d.label || d.feature,
+        value: Number(d.impact_log_odds) || 0
+      }));
+      const maxAbs = Math.max(0.10, ...drivers.map(d => Math.abs(d.value)));
+      const zeroPct = 34;
+      const shapEl = document.getElementById('simShapList');
+      if (shapEl) {
+        shapEl.innerHTML = drivers.map(d => {
+          const isPos = d.value >= 0;
+          const wPct = isPos
+            ? Math.min(100 - zeroPct, (Math.abs(d.value) / maxAbs) * (100 - zeroPct - 4))
+            : Math.min(zeroPct, (Math.abs(d.value) / maxAbs) * (zeroPct - 4));
+          const leftPct = isPos ? zeroPct : (zeroPct - wPct);
+          return `
+            <div class="shap-row">
+              <span class="shap-name">${escapeHtml(d.label)}</span>
+              <div class="shap-track"><div class="shap-zero"></div><div class="shap-fill ${isPos ? 'pos' : 'neg'}" style="left:${leftPct.toFixed(1)}%; width:${wPct.toFixed(1)}%"></div></div>
+              <span class="shap-num ${isPos ? 'pos' : 'neg'}">${d.value >= 0 ? '+' : ''}${d.value.toFixed(2)}</span>
+            </div>`;
+        }).join('');
+      }
+
+      if (p >= 0.60 && window.triggerSolarFlare) {
+        window.triggerSolarFlare(p >= 0.80 ? 2.1 : 1.4);
+      }
+    } catch (err) {
+      if (latEl) { latEl.classList.add('err'); latEl.textContent = `Sim error: ${err.message}`; }
+    }
+  }
+
+  function scheduleSimulation() {
+    updateSimReadouts();
+    clearTimeout(simTimer);
+    simTimer = setTimeout(runSimulation, 80);
+  }
+
+  async function syncSimFromLive() {
+    const cleanApi = state.apiUrl.replace(/\/+$/, '');
+    if (cleanApi) {
+      try {
+        const d = await fetchJson(`${cleanApi}/simulate/defaults`);
+        const setV = (id, v) => { const el = document.getElementById(id); if (el && Number.isFinite(Number(v))) el.value = v; };
+        setV('slLogbLast', d.logb_last);
+        setV('slLogb12h', d.logb_max_12h);
+        setV('slArea', d.region_area_total);
+        setV('slC72', d.n_c_72h);
+        setV('slM24', d.n_m_24h);
+      } catch (_) {}
+    }
+    runSimulation();
+  }
+
+  ['slLogbLast', 'slLogb12h', 'slArea', 'slC72', 'slM24'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', scheduleSimulation);
+  });
+
+  const btnSyncLive = document.getElementById('btnSimSyncLive');
+  if (btnSyncLive) btnSyncLive.addEventListener('click', syncSimFromLive);
+
+  const SIM_PRESETS = {
+    quiet: { logb_last: -6.7, logb_max_12h: -6.5, region_area_total: 40, n_c_72h: 0, n_m_24h: 0 },
+    buildup: { logb_last: -5.1, logb_max_12h: -4.85, region_area_total: 750, n_c_72h: 12, n_m_24h: 1 },
+    superflare: { logb_last: -4.4, logb_max_12h: -3.7, region_area_total: 1450, n_c_72h: 22, n_m_24h: 4 }
+  };
+  document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = SIM_PRESETS[btn.dataset.preset];
+      if (!p) return;
+      document.getElementById('slLogbLast').value = p.logb_last;
+      document.getElementById('slLogb12h').value = p.logb_max_12h;
+      document.getElementById('slArea').value = p.region_area_total;
+      document.getElementById('slC72').value = p.n_c_72h;
+      document.getElementById('slM24').value = p.n_m_24h;
+      runSimulation();
+    });
+  });
+
 
   loadData();
   setInterval(() => {

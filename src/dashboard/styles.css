@@ -1039,3 +1039,162 @@ body {
 .shap-interactive:hover {
   background: rgba(56, 189, 248, 0.10);
 }
+
+/* FlareCast Phase 3 Milestone 2 */
+.verdict-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+.sim-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 920px) {
+  .sim-grid { grid-template-columns: 1fr; }
+}
+.sim-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.sim-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+.sim-latency {
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
+  white-space: nowrap;
+}
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+.preset-btn {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.preset-btn:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.16);
+}
+.slider-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sim-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.slider-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: #e2e8f0;
+}
+.sim-slider input[type="range"],
+.thresh-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+.slider-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+.op-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.op-chip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.op-chip.safe { background: rgba(16, 185, 129, 0.10); color: #cbd5e1; }
+.op-chip.safe strong { color: #34d399; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
+.op-chip.hit { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.45); color: #ffe4e6; }
+.op-chip.hit strong { color: #fb7185; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
+.thresh-card {
+  margin-bottom: 16px;
+}
+.thresh-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.thresh-slider-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+.thresh-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+@media (max-width: 780px) {
+  .thresh-kpis { grid-template-columns: repeat(2, 1fr); }
+}
+.kpi-tile {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kpi-tile span { font-size: 11px; color: var(--text-muted); }
+.kpi-tile strong { font-size: 18px; font-family: 'JetBrains Mono', monospace; color: #f8fafc; }
+.thresh-insight {
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+/* FlareCast Phase 3 Milestone 2b */
+.sim-latency.err {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fb7185;
+}
+.verdict-foot {
+  font-size: 11.5px;
+  gap: 8px 12px;
+}

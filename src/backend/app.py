@@ -8,6 +8,7 @@ from functools import lru_cache
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
+from pydantic import BaseModel, Field
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.backend.inference import (
@@ -155,7 +156,7 @@ def root() -> dict[str, Any]:
     return {
         "service": "FlareCast Live API",
         "status": "ok",
-        "endpoints": ["/health", "/predict", "/history", "/metrics", "/replays", "/docs"],
+        "endpoints": ["/health", "/predict", "/simulate", "/history", "/metrics", "/replays", "/docs"],
     }
 
 
@@ -257,3 +258,33 @@ def get_replay_detail(storm_id: str) -> dict[str, Any]:
         "prediction": _format_replay_prediction(storm),
         "timeline": storm.get("timeline", []),
     }
+
+
+class SimulateRequest(BaseModel):
+    logb_last: float = Field(default=-6.0, ge=-8.5, le=-3.0)
+    logb_max_12h: float = Field(default=-5.6, ge=-8.5, le=-3.0)
+    region_area_total: float = Field(default=350.0, ge=0.0, le=5000.0)
+    n_c_72h: float = Field(default=4.0, ge=0.0, le=100.0)
+    n_m_24h: float = Field(default=0.0, ge=0.0, le=30.0)
+    hardness_ratio: float | None = Field(default=None, ge=0.005, le=1.5)
+    use_live_base: bool = Field(default=True)
+
+
+@app.get("/simulate/defaults")
+def get_simulate_defaults() -> dict[str, float]:
+    """Return live GOES/SRS feature defaults to initialize the What-If Solar Physics Lab."""
+    return inference_engine.get_simulation_defaults()
+
+
+@app.post("/simulate")
+def post_simulate(req: SimulateRequest) -> dict[str, Any]:
+    """Run real-time calibrated LightGBM + TreeSHAP inference on custom solar physics inputs."""
+    return inference_engine.simulate_scenario(
+        logb_last=req.logb_last,
+        logb_max_12h=req.logb_max_12h,
+        region_area_total=req.region_area_total,
+        n_c_72h=req.n_c_72h,
+        n_m_24h=req.n_m_24h,
+        hardness_ratio=req.hardness_ratio,
+        use_live_base=req.use_live_base,
+    )

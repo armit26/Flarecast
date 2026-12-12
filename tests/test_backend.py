@@ -184,3 +184,113 @@ def test_metrics_and_replays_endpoints(monkeypatch):
         replay_hist = client.get(f"/history?replay_id={storm_id}")
         assert replay_hist.status_code == 200
         assert len(replay_hist.json()) > 0
+
+
+def test_simulate_endpoint_quiet_vs_storm_monotonic():
+    """POST /simulate runs real LightGBM + TreeSHAP and scores storm state higher than quiet sun."""
+    from fastapi.testclient import TestClient
+    from src.backend.app import app
+
+    client = TestClient(app)
+    quiet = client.post(
+        "/simulate",
+        json={
+            "logb_last": -6.8,
+            "logb_max_12h": -6.5,
+            "region_area_total": 20.0,
+            "n_c_72h": 0.0,
+            "n_m_24h": 0.0,
+            "use_live_base": False,
+        },
+    )
+    storm = client.post(
+        "/simulate",
+        json={
+            "logb_last": -4.4,
+            "logb_max_12h": -3.8,
+            "region_area_total": 1400.0,
+            "n_c_72h": 20.0,
+            "n_m_24h": 4.0,
+            "use_live_base": False,
+        },
+    )
+    assert quiet.status_code == 200
+    assert storm.status_code == 200
+    q_body, s_body = quiet.json(), storm.json()
+    assert 0.0 <= q_body["probability_24h"] <= 1.0
+    assert 0.0 <= s_body["probability_24h"] <= 1.0
+    assert s_body["probability_24h"] > q_body["probability_24h"] + 0.25
+    assert s_body["data_source"] == "simulation"
+    assert s_body["inference_ms"] >= 0.0
+    assert len(s_body["top_drivers"]) == 5
+
+
+def test_simulate_endpoint_validates_bounds():
+    """POST /simulate rejects physically impossible out-of-range inputs with HTTP 422."""
+    from fastapi.testclient import TestClient
+    from src.backend.app import app
+
+    client = TestClient(app)
+    bad = client.post("/simulate", json={"logb_last": 10.0, "region_area_total": -50.0})
+    assert bad.status_code == 422
+
+
+def test_simulate_defaults_endpoint():
+    """GET /simulate/defaults returns valid numeric physics seed values."""
+    from fastapi.testclient import TestClient
+    from src.backend.app import app
+
+    client = TestClient(app)
+    resp = client.get("/simulate/defaults")
+    assert resp.status_code == 200
+    body = resp.json()
+    for key in ("logb_last", "logb_max_12h", "region_area_total", "n_c_72h", "n_m_24h"):
+        assert key in body
+
+
+def test_replay_prediction_derives_persistence():
+    """Replay /predict derives real 24h persistence from the historical storm timeline."""
+    from fastapi.testclient import TestClient
+    from src.backend.app import app
+
+    client = TestClient(app)
+    replays = client.get("/replays").json()["replays"]
+    assert len(replays) >= 1
+    first_id = replays[0]["id"]
+    pred = client.get(f"/predict?replay_id={first_id}").json()
+    assert pred["data_source"] == "replay"
+    assert pred["benchmarks"]["persistence_m_last_24h"] in (True, False)
+
+
+def test_root_lists_simulate_endpoint():
+    """GET / service discovery advertises the /simulate endpoint."""
+    from fastapi.testclient import TestClient
+    from src.backend.app import app
+
+    client = TestClient(app)
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert "/simulate" in resp.json()["endpoints"]
+
+
+def test_simulate_live_int64_presets_no_dtype_crash():
+    """Pre-Storm and X-Class presets succeed even when _last_feature_row has int64 columns."""
+    import pandas as pd
+    from src.backend.inference import InferenceEngine
+
+    eng = InferenceEngine()
+    pred = eng._get_predictor()
+    cols = list(pred.feature_names)
+    # Force int64 dtypes on count columns just like live build_features output
+    row = {c: (0 if c.startswith("n_") else -6.0) for c in cols}
+    eng._last_feature_row = pd.DataFrame([row])
+
+    prestorm = eng.simulate_scenario(
+        logb_last=-5.1, logb_max_12h=-4.85, region_area_total=750.0, n_c_72h=12.0, n_m_24h=1.0, use_live_base=True
+    )
+    superflare = eng.simulate_scenario(
+        logb_last=-4.4, logb_max_12h=-3.7, region_area_total=1450.0, n_c_72h=22.0, n_m_24h=4.0, use_live_base=True
+    )
+    assert 0.0 <= prestorm["probability_24h"] <= 1.0
+    assert 0.0 <= superflare["probability_24h"] <= 1.0
+    assert superflare["probability_24h"] >= prestorm["probability_24h"]

@@ -31,6 +31,7 @@
       <div class="topbar-controls">
         <div class="view-switch">
           <button class="nav-tab active" data-tab="live">Live Forecast</button>
+          <button class="nav-tab" data-tab="sim">What-If Lab</button>
           <button class="nav-tab" data-tab="eval">Accuracy &amp; Model</button>
         </div>
 
@@ -196,6 +197,84 @@
       </div>
     </section>
 
+
+    <!-- ═══ VIEW 2: WHAT-IF SOLAR PHYSICS LAB ═══ -->
+    <section id="viewSim" class="hidden">
+      <div class="sim-grid">
+        <div class="glass panel-pad">
+          <div class="sim-head">
+            <div>
+              <div class="label-sm">Interactive Solar Physics Sandbox</div>
+              <div class="sim-sub">Drag any solar parameter to run live calibrated LightGBM v2.0 + TreeSHAP inference.</div>
+            </div>
+            <span class="mono sim-latency" id="simLatency">Ready</span>
+          </div>
+
+          <div class="preset-row">
+            <button class="preset-btn" id="btnSimSyncLive" type="button">Sync Live Sun</button>
+            <button class="preset-btn" data-preset="quiet" type="button">Quiet Min (B2)</button>
+            <button class="preset-btn" data-preset="buildup" type="button">Pre-Storm (C8)</button>
+            <button class="preset-btn" data-preset="superflare" type="button">X-Class Risk (M4)</button>
+          </div>
+
+          <div class="slider-stack">
+            <label class="sim-slider">
+              <div class="slider-top"><span>Current GOES X-Ray Flux (1–8 Å)</span><strong class="mono" id="valLogbLast">C1.0</strong></div>
+              <input type="range" id="slLogbLast" min="-7.2" max="-3.5" step="0.05" value="-6.0" />
+              <div class="slider-scale"><span>B1.0</span><span>C1.0</span><span>M1.0</span><span>X3.0</span></div>
+            </label>
+
+            <label class="sim-slider">
+              <div class="slider-top"><span>12-Hour Peak X-Ray Burst</span><strong class="mono" id="valLogb12h">C2.5</strong></div>
+              <input type="range" id="slLogb12h" min="-7.0" max="-3.3" step="0.05" value="-5.6" />
+              <div class="slider-scale"><span>B1.0</span><span>C1.0</span><span>M1.0</span><span>X5.0</span></div>
+            </label>
+
+            <label class="sim-slider">
+              <div class="slider-top"><span>Total Active Sunspot Area</span><strong class="mono" id="valArea">350 MSH</strong></div>
+              <input type="range" id="slArea" min="0" max="1800" step="25" value="350" />
+              <div class="slider-scale"><span>0 (Spotless)</span><span>600</span><span>1200</span><span>1800 (Extreme)</span></div>
+            </label>
+
+            <label class="sim-slider">
+              <div class="slider-top"><span>Precursor C-Class Flares (Last 72h)</span><strong class="mono" id="valC72">4 flares</strong></div>
+              <input type="range" id="slC72" min="0" max="25" step="1" value="4" />
+              <div class="slider-scale"><span>0</span><span>8</span><span>16</span><span>25+</span></div>
+            </label>
+
+            <label class="sim-slider">
+              <div class="slider-top"><span>Recent M-Class Flares (Last 24h)</span><strong class="mono" id="valM24">0 flares</strong></div>
+              <input type="range" id="slM24" min="0" max="6" step="1" value="0" />
+              <div class="slider-scale"><span>0</span><span>2</span><span>4</span><span>6</span></div>
+            </label>
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="glass panel-pad">
+            <div class="verdict-top">
+              <span class="label-sm">Live Simulated 24h Forecast</span>
+              <span class="risk-pill moderate" id="simRiskPill">Moderate · R1–R2</span>
+            </div>
+            <div class="verdict-center" style="margin:12px 0;">
+              <div class="big-odds" id="simOdds">--<span>%</span></div>
+              <div class="verdict-copy">
+                <h2 id="simHeadline">Adjust sliders to test the model</h2>
+                <p id="simSummary">Runs real Platt-calibrated LightGBM inference directly against your FastAPI backend.</p>
+              </div>
+            </div>
+            <div class="op-matrix" id="simOpMatrix"></div>
+          </div>
+
+          <div class="glass panel-pad">
+            <div class="label-sm">Simulated Risk Drivers (Real-Time TreeSHAP)</div>
+            <div class="shap-summary">Live log-odds attributions recomputed on every slider move.</div>
+            <div class="shap-list" id="simShapList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ═══ VIEW 2: ACCURACY & MODEL ═══ -->
     <section id="viewEval" class="hidden">
       <div class="eval-top">
@@ -223,6 +302,28 @@
             <svg id="reliabilitySvg" viewBox="0 0 500 280"></svg>
           </div>
         </div>
+      </div>
+
+      <div class="glass panel-pad thresh-card">
+        <div class="thresh-head">
+          <div>
+            <div class="label-sm">Interactive Operator Threshold &amp; Cost-Loss Explorer (2024 Held-Out Data)</div>
+            <div class="sim-sub">Drag the alert cut-off to see why different industries need calibrated probabilities—not one binary alarm.</div>
+          </div>
+          <div class="preset-row" style="margin:0;">
+            <button class="preset-btn thresh-preset" data-cut="0.15" type="button">HF Radio (15%)</button>
+            <button class="preset-btn thresh-preset" data-cut="0.30" type="button">Polar Aviation (30%)</button>
+            <button class="preset-btn thresh-preset" data-cut="0.55" type="button">Satellites (55%)</button>
+            <button class="preset-btn thresh-preset" data-cut="0.58" type="button">Peak TSS (58%)</button>
+          </div>
+        </div>
+        <div class="thresh-slider-row">
+          <span>Alert Cut-Off Threshold:</span>
+          <input type="range" id="slEvalThresh" min="0.10" max="0.85" step="0.01" value="0.58" />
+          <strong class="mono" id="valEvalThresh">58%</strong>
+        </div>
+        <div class="thresh-kpis" id="threshKpis"></div>
+        <div class="thresh-insight" id="threshInsight"></div>
       </div>
 
       <div class="pill-grid">
