@@ -142,7 +142,7 @@ export default function LandingPage({
             </span>
           </h1>
 
-          <p className="max-w-xl text-base leading-relaxed text-slate-300/90">
+          <p className="max-w-xl text-base leading-relaxed text-slate-200/95 drop-shadow-[0_2px_14px_rgba(2,4,9,0.98)]">
             Forecasters don&apos;t need a yes/no guess—they need calibrated probabilities they can trust.
             FlareCast fuses live NASA/NOAA GOES-18 dual-band X-rays with leak-free LightGBM and
             TreeSHAP explanations to forecast <strong className="text-white">M1.0+ storms 24 hours ahead</strong>.
@@ -173,14 +173,14 @@ export default function LandingPage({
                 window.triggerSolarFlare?.(2.1);
                 window.triggerShootingStar?.();
               }}
-              className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-transparent px-4 py-3.5 text-xs font-medium text-slate-400 transition hover:border-white/25 hover:text-slate-100"
+              className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-slate-950/75 px-4 py-3.5 text-xs font-medium text-slate-200 backdrop-blur-md transition hover:border-amber-400/45 hover:text-white"
             >
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
               <span>Ignite Solar Flare</span>
             </button>
           </div>
 
-          <p className="font-mono-tech text-[11px] text-slate-400/80">
+          <p className="font-mono-tech inline-block rounded-lg bg-slate-950/65 px-2.5 py-1 text-[11px] text-slate-300 backdrop-blur-sm">
             Interactive cosmos: click anywhere on the Sun limb to erupt magnetic plasma arcs, or click empty sky for shooting stars.
           </p>
         </motion.div>
@@ -203,7 +203,7 @@ export default function LandingPage({
 
           <div className="mb-6 flex items-center gap-6">
             <div className="relative grid h-28 w-28 shrink-0 place-items-center">
-              <svg className="h-28 w-28 -rotate-90" viewBox="0 0 104 104">
+              <svg className="absolute inset-0 h-28 w-28 -rotate-90" viewBox="0 0 104 104">
                 <circle cx="52" cy="52" r="44" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="7" />
                 <circle
                   cx="52"
@@ -218,7 +218,7 @@ export default function LandingPage({
                   className="transition-all duration-700"
                 />
               </svg>
-              <div className="text-center">
+              <div className="relative z-10 text-center">
                 <div className="font-display text-3xl font-semibold text-white">
                   {pct}
                   <span className="text-base text-sky-400">%</span>

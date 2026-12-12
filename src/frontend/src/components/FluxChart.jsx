@@ -267,7 +267,15 @@ export default function FluxChart({ payload, chartHours, onChangeHours, onToolti
                   strokeDasharray={th.dash}
                   opacity="0.72"
                 />
-                <text x={chart.pad.l + 6} y={y - 5} fill={th.color} fontSize="10.5" fontFamily="Inter, sans-serif">
+                <rect
+                  x={chart.pad.l + 4}
+                  y={y - 16}
+                  width={th.label.length * 5.8 + 10}
+                  height={14}
+                  rx={4}
+                  fill="rgba(2, 5, 11, 0.78)"
+                />
+                <text x={chart.pad.l + 9} y={y - 5.5} fill={th.color} fontSize="10.5" fontFamily="Inter, sans-serif">
                   {th.label}
                 </text>
               </g>
