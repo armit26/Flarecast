@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlareCast · 24-Hour Solar Flare Forecaster</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Background: Blurred Rotating Sun (1/4 left, half-disc visible) + Curved Flares -->
+  <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
+
+  <!-- Centered Glass Dashboard (Overlaps the Background Sun Softly) -->
+  <main class="shell">
+
+    <!-- CLEAN HEADER -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-row">
+          <div class="brand-name">FLARE<span>CAST</span></div>
+          <div class="live-badge">
+            <span class="pulse-dot" id="statusDot"></span>
+            <span id="statusText">Loading satellite feed…</span>
+          </div>
+        </div>
+        <div class="brand-desc">Predicts the real 24-hour chance of a disruptive solar flare using live NASA/NOAA satellites.</div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="view-switch">
+          <button class="nav-tab active" data-tab="live">Live Forecast</button>
+          <button class="nav-tab" data-tab="eval">Accuracy &amp; Model</button>
+        </div>
+
+        <select id="replaySelect" class="replay-select hidden" aria-label="Select live or historical solar replay">
+          <option value="">Live Sun (NOAA)</option>
+        </select>
+
+        <button class="source-menu-btn" id="btnSourceMenu" aria-expanded="false">
+          <span>Source</span>
+          <span class="mono" style="font-size:10px; opacity:0.7;" id="refreshCountdown">60s</span>
+          <span>▾</span>
+        </button>
+
+        <div class="glass source-popover hidden" id="sourcePopover">
+          <button class="pop-item active" id="btnModeAuto"><span>Demo / FlareCast API</span><span class="mono">●</span></button>
+          <button class="pop-item" id="btnModeNoaa"><span>Live NOAA SWPC</span><span class="mono">●</span></button>
+          <div class="pop-divider"></div>
+          <button class="pop-item" id="btnApiConfig"><span>Set Custom API URL…</span></button>
+          <button class="pop-item" id="btnTriggerFlare"><span>Simulate Solar Eruption</span></button>
+          <button class="pop-item" id="btnRefresh"><span>Refresh Now</span></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- PROFILE STRIP ("WHO ARE YOU?") -->
+    <div class="profile-strip">
+      <div class="profile-left">
+        <span class="profile-prompt">Who are you protecting?</span>
+        <div class="seg-group" role="group" aria-label="Operator risk profile">
+          <button class="seg-btn" data-profile="General">General</button>
+          <button class="seg-btn" data-profile="HF Radio">HF Radio <span class="cut">≥15%</span></button>
+          <button class="seg-btn active" data-profile="Polar Aviation">Polar Aviation <span class="cut">≥30%</span></button>
+          <button class="seg-btn" data-profile="Satellite Ops">Satellites <span class="cut">≥55%</span></button>
+        </div>
+      </div>
+
+      <button class="guide-toggle" id="btnToggleGuide">How to read this dashboard ▾</button>
+    </div>
+
+    <!-- OPTIONAL FIRST-TIME VISITOR GUIDE -->
+    <div class="glass guide-drawer hidden" id="guideDrawer">
+      <div class="guide-step">
+        <strong>1. Why 24-Hour Probabilities Matter</strong>
+        <p>Strong solar flares (M-class or X-class) can fade radio signals and disrupt satellites within 8 minutes of erupting. A reliable 24-hour forecast gives operators time to prepare.</p>
+      </div>
+      <div class="guide-step">
+        <strong>2. Why Profiles Have Different Cut-Offs</strong>
+        <p>Switching an HF radio channel is cheap (act at 15%). Rerouting a polar flight or putting a satellite into safe mode is expensive—so those wait for higher odds (30%–55%).</p>
+      </div>
+      <div class="guide-step">
+        <strong>3. Honest Odds, Zero Guessing</strong>
+        <p>FlareCast calibrates live satellite X-ray measurements with Platt logit calibration so predicted probabilities better reflect observed flare rates.</p>
+      </div>
+    </div>
+
+    <!-- ═══ VIEW 1: LIVE FORECAST ═══ -->
+    <section id="viewLive">
+
+      <!-- HERO ROW -->
+      <div class="hero-grid">
+        <!-- Main Plain-English Verdict -->
+        <div class="glass hero-verdict">
+          <div class="verdict-top">
+            <span class="label-sm">Next 24-Hour Solar Flare Outlook</span>
+            <span class="risk-pill moderate" id="riskPill">Moderate Risk · R1–R2</span>
+          </div>
+
+          <div class="verdict-center">
+            <div class="big-odds" id="bigOdds">34<span>%</span></div>
+            <div class="verdict-copy">
+              <h2 id="verdictTitle">Elevated flare activity expected</h2>
+              <p id="verdictDesc">Loading plain-English forecast guidance…</p>
+            </div>
+          </div>
+
+          <div class="verdict-foot">
+            <span>Uncertainty interval: <strong id="ciRangeText">Unavailable</strong></span>
+            <span>Compared to normal solar rate: <strong id="climText">2.8× higher</strong></span>
+          </div>
+        </div>
+
+        <!-- Right Side: Sun Now + Benchmark -->
+        <div class="hero-side">
+          <div class="glass stat-card">
+            <div class="label-sm">Sun Activity Right Now</div>
+            <div class="sun-now-row">
+              <div class="sun-now-val" id="sunNowVal">C3.0 <small>Active</small></div>
+              <div class="sun-now-sci">
+                <div id="fluxSciVal">3.0 × 10⁻⁶ W/m²</div>
+                <div id="fluxSatLabel" style="opacity:0.75;">GOES-18 Satellite</div>
+              </div>
+            </div>
+            <div class="scale-bar" id="scaleBar">
+              <div class="scale-seg" data-band="A">A · Calm</div>
+              <div class="scale-seg" data-band="B">B · Quiet</div>
+              <div class="scale-seg" data-band="C">C · Minor</div>
+              <div class="scale-seg" data-band="M">M · Storm</div>
+              <div class="scale-seg" data-band="X">X · Major</div>
+            </div>
+            <div class="heating-line">
+              <span>Plasma heating signal (6 h trend)</span>
+              <span class="mono" id="hardnessText">0.30 · ▲ +42%</span>
+            </div>
+          </div>
+
+          <div class="glass stat-card">
+            <div class="label-sm">24-Hour Forecast Comparison</div>
+            <div class="bench-stack">
+              <div class="bench-row">
+                <span class="bench-lbl" id="forecastSourceLabel">FlareCast AI</span>
+                <div class="bench-track"><div class="bench-fill fc" id="benchFcBar" style="width:0%"></div></div>
+                <span class="bench-num" id="benchFcVal">–%</span>
+              </div>
+              <div class="bench-row">
+                <span class="bench-lbl">NOAA Official</span>
+                <div class="bench-track"><div class="bench-fill noaa" id="benchNoaaBar" style="width:0%"></div></div>
+                <span class="bench-num" id="benchNoaaVal">–%</span>
+              </div>
+              <div class="bench-row">
+                <span class="bench-lbl">Same-as-Today</span>
+                <div class="bench-track"><div class="bench-fill pers" id="benchPersBar" style="width:0%"></div></div>
+                <span class="bench-num" id="benchPersVal">–%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WORKSPACE: FLUX CHART + DRIVERS & SECTORS -->
+      <div class="workspace">
+        <div class="glass chart-panel">
+          <div class="chart-head">
+            <div class="chart-title">Solar X-Rays (Past 48 Hours) &amp; Next 24-Hour Window</div>
+            <div class="legend">
+              <span><i class="swatch" style="background: var(--blue);"></i>Main Flare Band (1–8 Å)</span>
+              <span><i class="swatch" style="background: var(--green);"></i>Heating Band (0.5–4 Å)</span>
+              <span><i class="swatch" style="background: var(--amber);"></i>Storm Threshold (M1.0)</span>
+            </div>
+          </div>
+          <div class="svg-frame">
+            <svg id="fluxSvg" viewBox="0 0 820 320" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="glass panel-pad">
+            <div class="label-sm">Risk impact (log-odds)</div>
+            <div class="shap-summary" id="shapEq">Feature impacts are shown in log-odds space; they are not percentage-point changes.</div>
+            <div class="shap-list" id="shapList"></div>
+          </div>
+
+          <div class="glass panel-pad">
+            <div class="label-sm">Who Could Be Affected</div>
+            <div class="sector-list" id="sectorList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ VIEW 2: ACCURACY & MODEL ═══ -->
+    <section id="viewEval" class="hidden">
+      <div class="eval-top">
+        <div class="glass panel-pad">
+          <div class="label-sm" style="margin-bottom:4px;">Model Scorecard (Unseen Test Days)</div>
+          <div style="font-size:12px; color:var(--text-muted);" id="evalNote">Walk-forward evaluation</div>
+          <div style="overflow-x:auto;">
+            <table class="table-clean" id="scoreTable">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Brier (↓)</th>
+                  <th>BSS vs. Persistence</th>
+                  <th>True Skill (TSS)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass panel-pad">
+          <div class="label-sm" style="margin-bottom:8px;">Can You Trust the Percentages? (Reliability)</div>
+          <div class="svg-frame">
+            <svg id="reliabilitySvg" viewBox="0 0 500 280"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="pill-grid">
+        <div class="glass method-card">
+          <h4>1 · Strict Time Order (No Leakage)</h4>
+          <p>Split chronologically into Train → Validate → Test with a 24h+ purge gap and Machol et al. (2020) 0.7× GOES-R scaling harmonization.</p>
+        </div>
+        <div class="glass method-card">
+          <h4>2 · Rare Flares Without Fake Data</h4>
+          <p>Trained with unweighted log-loss (no SMOTE oversampling) and Platt logit calibration so predicted probabilities reflect real-world odds.</p>
+        </div>
+        <div class="glass method-card">
+          <h4>3 · Live Public Satellite Feeds</h4>
+          <p>Streams free public NOAA SWPC GOES-18 1-minute X-ray JSON and official forecasts with transparent per-forecast SHAP explanations.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footbar">
+      <span>FlareCast · Team Flare Play (StarForge SW-2)</span>
+      <span id="footerTime"></span>
+    </footer>
+  </main>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- API Endpoint Modal -->
+  <div class="modal-backdrop hidden" id="apiModal">
+    <div class="glass modal-box">
+      <h3>Connect Custom FlareCast API</h3>
+      <p>Enter the FlareCast FastAPI base URL (e.g. <code>http://127.0.0.1:8000</code>). The dashboard uses <code>/health</code>, <code>/predict</code>, <code>/history</code>, <code>/metrics</code>, and <code>/replays</code>.</p>
+      <input type="url" class="modal-input" id="apiUrlInput" placeholder="http://localhost:8000" />
+      <div class="modal-actions">
+        <button class="btn-quiet" id="btnApiClear">Clear</button>
+        <button class="btn-quiet" id="btnApiCancel">Cancel</button>
+        <button class="btn-primary" id="btnApiSave">Save &amp; Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="sun-engine.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

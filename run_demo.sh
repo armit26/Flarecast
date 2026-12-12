@@ -7,26 +7,37 @@ if [ -f ".venv/bin/activate" ]; then
   source .venv/bin/activate
 fi
 
-export FLARECAST_API_URL="http://127.0.0.1:8000"
+API_URL="http://127.0.0.1:8000"
+DASH_URL="http://127.0.0.1:8080/src/dashboard/?api=${API_URL}"
 
-echo "[FlareCast] Starting FastAPI backend on $FLARECAST_API_URL ..."
+echo "[FlareCast] Starting FastAPI backend on $API_URL ..."
 python -m uvicorn src.backend.app:app --host 127.0.0.1 --port 8000 --log-level warning &
 API_PID=$!
 
+echo "[FlareCast] Starting dashboard server on http://127.0.0.1:8080 ..."
+python -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &
+WEB_PID=$!
+
 cleanup() {
   echo ""
-  echo "[FlareCast] Stopping FastAPI backend (PID $API_PID)..."
-  kill "$API_PID" 2>/dev/null || true
+  echo "[FlareCast] Shutting down backend ($API_PID) and web server ($WEB_PID)..."
+  kill "$API_PID" "$WEB_PID" 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
 
 for i in $(seq 1 30); do
-  if curl -sf "$FLARECAST_API_URL/health" >/dev/null 2>&1; then
-    echo "[FlareCast] Backend ready in ${i}x0.5s!"
+  if curl -sf "$API_URL/health" >/dev/null 2>&1; then
+    echo "[FlareCast] Backend ready! Opening $DASH_URL"
     break
   fi
   sleep 0.5
 done
 
-echo "[FlareCast] Launching Streamlit dashboard on http://127.0.0.1:8501 ..."
-python -m streamlit run src/dashboard/app.py --server.port 8501 --server.headless false
+if command -v open >/dev/null 2>&1; then
+  open "$DASH_URL"
+elif command -v xdg-open >/dev/null 2>&1; then
+  xdg-open "$DASH_URL"
+fi
+
+echo "[FlareCast] Running live. Press Ctrl+C to stop."
+wait "$API_PID"
