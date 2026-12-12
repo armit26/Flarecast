@@ -31,3 +31,13 @@ Develop a predictive model that estimates the probability of an **M-class or str
 2. Activate on Mac/Linux: `source .venv/bin/activate`
 3. Activate on Windows: `.venv\Scripts\activate`
 4. Install packages: `pip install -r requirements.txt`
+
+### Run the dashboard
+
+From the repository root, start the Streamlit dashboard:
+
+```bash
+streamlit run src/dashboard/app.py
+```
+
+The dashboard creates mock forecast data on first run. To use the live API instead, set `FLARECAST_API_URL` to the API base URL before starting Streamlit; the app requests `{FLARECAST_API_URL}/forecast`.

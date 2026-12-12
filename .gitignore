@@ -16,3 +16,5 @@ data/processed/*
 *.csv
 *.db
 *.sqlite3
+
+src/dashboard/mock_data/
