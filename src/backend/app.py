@@ -69,6 +69,8 @@ def _format_replay_prediction(storm: dict[str, Any]) -> dict[str, Any]:
         "timestamp_utc": storm["snapshot_timestamp_utc"],
         "current_flux_xrsb": current_flux,
         "current_flux_xrsa": None,
+        "current_hardness_ratio": None,
+        "hardness_change_6h_pct": None,
         "current_class": flux_to_flare_class(current_flux),
         "model_status": "loaded",
         "data_source": "replay",
@@ -105,6 +107,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 @app.get("/")
 def root() -> dict[str, Any]:
     return {
@@ -112,6 +115,7 @@ def root() -> dict[str, Any]:
         "status": "ok",
         "endpoints": ["/health", "/predict", "/history", "/metrics", "/replays", "/docs"],
     }
+
 
 @app.get("/health")
 def get_health() -> dict[str, Any]:
@@ -162,6 +166,8 @@ def get_predict(
 
     response = dict(prediction)
     response["data_source"] = poller.data_source
+    response.setdefault("current_hardness_ratio", None)
+    response.setdefault("hardness_change_6h_pct", None)
     return response
 
 
