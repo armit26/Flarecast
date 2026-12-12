@@ -1,0 +1,2059 @@
+{
+  "replays": [
+    {
+      "id": "oct_2024_x9_superflare",
+      "name": "Oct 3, 2024 \u2014 X9.0 Solar Cycle 25 Superflare",
+      "description": "Strongest flare of Solar Cycle 25 (X9.0 from AR 3842). Watch FlareCast escalate risk ahead of peak eruption.",
+      "snapshot_timestamp_utc": "2024-10-03T10:00:00+00:00",
+      "actual_m_flare_next_24h": 1,
+      "prediction": {
+        "probability_24h": 0.8703,
+        "raw_probability_24h": 0.8388,
+        "alert_triggered": true,
+        "decision_threshold": 0.5828,
+        "model_version": "flarecast-lgbm-v2.0",
+        "missing_feature_count": 0,
+        "risk_level": "SEVERE",
+        "color": "#ef4444",
+        "headline": "High likelihood of M/X-class solar flare within 24 hours",
+        "advisories": {
+          "hf_radio_aviation": "Expect R2\u2013R3 HF radio blackouts on sunlit side; monitor polar flight routes.",
+          "leo_satellites": "Elevated upper-atmosphere drag and single-event upsets; avoid critical maneuvers.",
+          "power_grids_gnss": "Prepare for potential GNSS precision degradation and watch follow-on CME alerts."
+        },
+        "top_drivers": [
+          {
+            "feature": "logb_last",
+            "label": "Current GOES X-ray flux",
+            "value": -4.982,
+            "impact_log_odds": 1.0861,
+            "direction": "increases_risk"
+          },
+          {
+            "feature": "logb_max_12h",
+            "label": "12h peak X-ray flux",
+            "value": -4.8,
+            "impact_log_odds": 0.5813,
+            "direction": "increases_risk"
+          },
+          {
+            "feature": "logb_min_24h",
+            "label": "24h background X-ray floor",
+            "value": -5.5062,
+            "impact_log_odds": 0.566,
+            "direction": "increases_risk"
+          },
+          {
+            "feature": "logb_max_24h",
+            "label": "24h peak X-ray flux",
+            "value": -4.4811,
+            "impact_log_odds": 0.4632,
+            "direction": "increases_risk"
+          },
+          {
+            "feature": "region_area_total",
+            "label": "Total sunspot area",
+            "value": 1360.0,
+            "impact_log_odds": 0.4383,
+            "direction": "increases_risk"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "timestamp_utc": "2024-10-01T00:00:00+00:00",
+          "xrsb_flux": 9.41798e-06,
+          "logb_last": -5.026,
+          "probability_24h": 0.7575,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T01:00:00+00:00",
+          "xrsb_flux": 2.809115e-05,
+          "logb_last": -4.5514,
+          "probability_24h": 0.755,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T02:00:00+00:00",
+          "xrsb_flux": 7.20674e-06,
+          "logb_last": -5.1423,
+          "probability_24h": 0.785,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T03:00:00+00:00",
+          "xrsb_flux": 4.68381e-06,
+          "logb_last": -5.3294,
+          "probability_24h": 0.7599,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T04:00:00+00:00",
+          "xrsb_flux": 3.58323e-06,
+          "logb_last": -5.4457,
+          "probability_24h": 0.7478,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T05:00:00+00:00",
+          "xrsb_flux": 3.76863e-06,
+          "logb_last": -5.4238,
+          "probability_24h": 0.7801,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T06:00:00+00:00",
+          "xrsb_flux": 2.89794e-06,
+          "logb_last": -5.5379,
+          "probability_24h": 0.7599,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T07:00:00+00:00",
+          "xrsb_flux": 2.98408e-06,
+          "logb_last": -5.5252,
+          "probability_24h": 0.7508,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T08:00:00+00:00",
+          "xrsb_flux": 3.48377e-06,
+          "logb_last": -5.458,
+          "probability_24h": 0.76,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T09:00:00+00:00",
+          "xrsb_flux": 3.06187e-06,
+          "logb_last": -5.514,
+          "probability_24h": 0.7576,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T10:00:00+00:00",
+          "xrsb_flux": 2.77708e-06,
+          "logb_last": -5.5564,
+          "probability_24h": 0.7526,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T11:00:00+00:00",
+          "xrsb_flux": 2.7527e-06,
+          "logb_last": -5.5602,
+          "probability_24h": 0.7458,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T12:00:00+00:00",
+          "xrsb_flux": 3.01353e-06,
+          "logb_last": -5.5209,
+          "probability_24h": 0.7401,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T13:00:00+00:00",
+          "xrsb_flux": 2.84246e-06,
+          "logb_last": -5.5463,
+          "probability_24h": 0.7357,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T14:00:00+00:00",
+          "xrsb_flux": 3.30214e-06,
+          "logb_last": -5.4812,
+          "probability_24h": 0.739,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T15:00:00+00:00",
+          "xrsb_flux": 4.06781e-06,
+          "logb_last": -5.3906,
+          "probability_24h": 0.771,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T16:00:00+00:00",
+          "xrsb_flux": 6.56853e-06,
+          "logb_last": -5.1825,
+          "probability_24h": 0.8023,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T17:00:00+00:00",
+          "xrsb_flux": 4.10294e-06,
+          "logb_last": -5.3869,
+          "probability_24h": 0.8012,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T18:00:00+00:00",
+          "xrsb_flux": 3.8715e-06,
+          "logb_last": -5.4121,
+          "probability_24h": 0.8023,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T19:00:00+00:00",
+          "xrsb_flux": 4.94548e-06,
+          "logb_last": -5.3058,
+          "probability_24h": 0.8152,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T20:00:00+00:00",
+          "xrsb_flux": 1.080692e-05,
+          "logb_last": -4.9663,
+          "probability_24h": 0.8342,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T21:00:00+00:00",
+          "xrsb_flux": 4.58171e-06,
+          "logb_last": -5.339,
+          "probability_24h": 0.8329,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T22:00:00+00:00",
+          "xrsb_flux": 5.80791e-06,
+          "logb_last": -5.236,
+          "probability_24h": 0.8329,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-01T23:00:00+00:00",
+          "xrsb_flux": 0.00010812214,
+          "logb_last": -3.9661,
+          "probability_24h": 0.8201,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T00:00:00+00:00",
+          "xrsb_flux": 1.619224e-05,
+          "logb_last": -4.7907,
+          "probability_24h": 0.8415,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T01:00:00+00:00",
+          "xrsb_flux": 8.24659e-06,
+          "logb_last": -5.0837,
+          "probability_24h": 0.8407,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T02:00:00+00:00",
+          "xrsb_flux": 7.93625e-06,
+          "logb_last": -5.1004,
+          "probability_24h": 0.8407,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T03:00:00+00:00",
+          "xrsb_flux": 6.76133e-06,
+          "logb_last": -5.17,
+          "probability_24h": 0.8462,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T04:00:00+00:00",
+          "xrsb_flux": 5.26424e-06,
+          "logb_last": -5.2787,
+          "probability_24h": 0.8461,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T05:00:00+00:00",
+          "xrsb_flux": 4.27602e-06,
+          "logb_last": -5.369,
+          "probability_24h": 0.85,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T06:00:00+00:00",
+          "xrsb_flux": 8.62036e-06,
+          "logb_last": -5.0645,
+          "probability_24h": 0.8513,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T07:00:00+00:00",
+          "xrsb_flux": 6.07632e-06,
+          "logb_last": -5.2164,
+          "probability_24h": 0.8516,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T08:00:00+00:00",
+          "xrsb_flux": 3.86539e-06,
+          "logb_last": -5.4128,
+          "probability_24h": 0.8431,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T09:00:00+00:00",
+          "xrsb_flux": 4.23769e-06,
+          "logb_last": -5.3729,
+          "probability_24h": 0.8431,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T10:00:00+00:00",
+          "xrsb_flux": 4.00704e-06,
+          "logb_last": -5.3972,
+          "probability_24h": 0.8516,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T11:00:00+00:00",
+          "xrsb_flux": 3.90218e-06,
+          "logb_last": -5.4087,
+          "probability_24h": 0.8553,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T12:00:00+00:00",
+          "xrsb_flux": 3.44052e-06,
+          "logb_last": -5.4634,
+          "probability_24h": 0.8529,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T13:00:00+00:00",
+          "xrsb_flux": 3.78645e-06,
+          "logb_last": -5.4218,
+          "probability_24h": 0.8379,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T14:00:00+00:00",
+          "xrsb_flux": 1.159246e-05,
+          "logb_last": -4.9358,
+          "probability_24h": 0.8531,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T15:00:00+00:00",
+          "xrsb_flux": 1.054084e-05,
+          "logb_last": -4.9771,
+          "probability_24h": 0.8567,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T16:00:00+00:00",
+          "xrsb_flux": 6.74579e-06,
+          "logb_last": -5.171,
+          "probability_24h": 0.8556,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T17:00:00+00:00",
+          "xrsb_flux": 5.17486e-06,
+          "logb_last": -5.2861,
+          "probability_24h": 0.8552,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T18:00:00+00:00",
+          "xrsb_flux": 5.22098e-06,
+          "logb_last": -5.2822,
+          "probability_24h": 0.8636,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T19:00:00+00:00",
+          "xrsb_flux": 5.36946e-06,
+          "logb_last": -5.2701,
+          "probability_24h": 0.8671,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T20:00:00+00:00",
+          "xrsb_flux": 5.47279e-06,
+          "logb_last": -5.2618,
+          "probability_24h": 0.8785,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T21:00:00+00:00",
+          "xrsb_flux": 1.662787e-05,
+          "logb_last": -4.7792,
+          "probability_24h": 0.88,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T22:00:00+00:00",
+          "xrsb_flux": 1.019127e-05,
+          "logb_last": -4.9918,
+          "probability_24h": 0.883,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-02T23:00:00+00:00",
+          "xrsb_flux": 5.87225e-06,
+          "logb_last": -5.2312,
+          "probability_24h": 0.8831,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T00:00:00+00:00",
+          "xrsb_flux": 5.10966e-06,
+          "logb_last": -5.2916,
+          "probability_24h": 0.8896,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T01:00:00+00:00",
+          "xrsb_flux": 4.31551e-06,
+          "logb_last": -5.365,
+          "probability_24h": 0.876,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T02:00:00+00:00",
+          "xrsb_flux": 5.02184e-06,
+          "logb_last": -5.2991,
+          "probability_24h": 0.8749,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T03:00:00+00:00",
+          "xrsb_flux": 7.39369e-06,
+          "logb_last": -5.1311,
+          "probability_24h": 0.8707,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T04:00:00+00:00",
+          "xrsb_flux": 1.031102e-05,
+          "logb_last": -4.9867,
+          "probability_24h": 0.8776,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T05:00:00+00:00",
+          "xrsb_flux": 7.19091e-06,
+          "logb_last": -5.1432,
+          "probability_24h": 0.8766,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T06:00:00+00:00",
+          "xrsb_flux": 5.62626e-06,
+          "logb_last": -5.2498,
+          "probability_24h": 0.8734,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T07:00:00+00:00",
+          "xrsb_flux": 5.63676e-06,
+          "logb_last": -5.249,
+          "probability_24h": 0.8734,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T08:00:00+00:00",
+          "xrsb_flux": 4.80891e-06,
+          "logb_last": -5.318,
+          "probability_24h": 0.8782,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T09:00:00+00:00",
+          "xrsb_flux": 1.095367e-05,
+          "logb_last": -4.9604,
+          "probability_24h": 0.8767,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T10:00:00+00:00",
+          "xrsb_flux": 1.042225e-05,
+          "logb_last": -4.982,
+          "probability_24h": 0.8703,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T11:00:00+00:00",
+          "xrsb_flux": 9.45845e-06,
+          "logb_last": -5.0242,
+          "probability_24h": 0.8703,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T12:00:00+00:00",
+          "xrsb_flux": 8.90527e-06,
+          "logb_last": -5.0504,
+          "probability_24h": 0.8708,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T13:00:00+00:00",
+          "xrsb_flux": 6.173656e-05,
+          "logb_last": -4.2095,
+          "probability_24h": 0.8686,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T14:00:00+00:00",
+          "xrsb_flux": 1.525368e-05,
+          "logb_last": -4.8166,
+          "probability_24h": 0.8594,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T15:00:00+00:00",
+          "xrsb_flux": 1.679432e-05,
+          "logb_last": -4.7748,
+          "probability_24h": 0.8594,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T16:00:00+00:00",
+          "xrsb_flux": 1.65644e-05,
+          "logb_last": -4.7808,
+          "probability_24h": 0.8583,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T17:00:00+00:00",
+          "xrsb_flux": 1.354416e-05,
+          "logb_last": -4.8682,
+          "probability_24h": 0.8583,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T18:00:00+00:00",
+          "xrsb_flux": 1.224987e-05,
+          "logb_last": -4.9119,
+          "probability_24h": 0.8519,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T19:00:00+00:00",
+          "xrsb_flux": 9.24499e-06,
+          "logb_last": -5.0341,
+          "probability_24h": 0.8511,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T20:00:00+00:00",
+          "xrsb_flux": 9.02211e-06,
+          "logb_last": -5.0447,
+          "probability_24h": 0.8325,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T21:00:00+00:00",
+          "xrsb_flux": 2.344102e-05,
+          "logb_last": -4.63,
+          "probability_24h": 0.8393,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T22:00:00+00:00",
+          "xrsb_flux": 1.133966e-05,
+          "logb_last": -4.9454,
+          "probability_24h": 0.8341,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-03T23:00:00+00:00",
+          "xrsb_flux": 7.90062e-06,
+          "logb_last": -5.1023,
+          "probability_24h": 0.834,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T00:00:00+00:00",
+          "xrsb_flux": 8.11586e-06,
+          "logb_last": -5.0907,
+          "probability_24h": 0.819,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T01:00:00+00:00",
+          "xrsb_flux": 8.81809e-06,
+          "logb_last": -5.0546,
+          "probability_24h": 0.8183,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T02:00:00+00:00",
+          "xrsb_flux": 7.99197e-06,
+          "logb_last": -5.0973,
+          "probability_24h": 0.8182,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T03:00:00+00:00",
+          "xrsb_flux": 6.7012e-06,
+          "logb_last": -5.1738,
+          "probability_24h": 0.8232,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T04:00:00+00:00",
+          "xrsb_flux": 6.41046e-06,
+          "logb_last": -5.1931,
+          "probability_24h": 0.8183,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T05:00:00+00:00",
+          "xrsb_flux": 9.47045e-06,
+          "logb_last": -5.0236,
+          "probability_24h": 0.8158,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T06:00:00+00:00",
+          "xrsb_flux": 1.26755e-05,
+          "logb_last": -4.897,
+          "probability_24h": 0.8132,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T07:00:00+00:00",
+          "xrsb_flux": 7.47493e-06,
+          "logb_last": -5.1264,
+          "probability_24h": 0.8126,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T08:00:00+00:00",
+          "xrsb_flux": 6.50598e-06,
+          "logb_last": -5.1867,
+          "probability_24h": 0.8023,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T09:00:00+00:00",
+          "xrsb_flux": 6.52949e-06,
+          "logb_last": -5.1851,
+          "probability_24h": 0.7993,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T10:00:00+00:00",
+          "xrsb_flux": 5.91148e-06,
+          "logb_last": -5.2283,
+          "probability_24h": 0.7883,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T11:00:00+00:00",
+          "xrsb_flux": 6.19838e-06,
+          "logb_last": -5.2077,
+          "probability_24h": 0.7883,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-10-04T12:00:00+00:00",
+          "xrsb_flux": 6.68833e-06,
+          "logb_last": -5.1747,
+          "probability_24h": 0.7842,
+          "actual_m_flare_next_24h": 1
+        }
+      ]
+    },
+    {
+      "id": "may_2024_g5_storm",
+      "name": "May 10, 2024 \u2014 Historic G5 Superstorm (AR 3664)",
+      "description": "Monster active region AR 3664 unleashed repeated X-class flares and global auroras.",
+      "snapshot_timestamp_utc": "2024-05-10T06:00:00+00:00",
+      "actual_m_flare_next_24h": 1,
+      "prediction": {
+        "probability_24h": 0.782,
+        "raw_probability_24h": 0.7293,
+        "alert_triggered": true,
+        "decision_threshold": 0.5828,
+        "model_version": "flarecast-lgbm-v2.0",
+        "missing_feature_count": 0,
+        "risk_level": "SEVERE",
+        "color": "#ef4444",
+        "headline": "High likelihood of M/X-class solar flare within 24 hours",
+        "advisories": {
+          "hf_radio_aviation": "Expect R2\u2013R3 HF radio blackouts on sunlit side; monitor polar flight routes.",
+          "leo_satellites": "Elevated upper-atmosphere drag and single-event upsets; avoid critical maneuvers.",
+          "power_grids_gnss": "Prepare for potential GNSS precision degradation and watch follow-on CME alerts."
+        },
+        "top_drivers": [
+          {
+            "feature": "logb_last",
+            "label": "Current GOES X-ray flux",
+            "value": -5.226,
+            "impact_log_odds": 1.0705,
+            "direction": "increases_risk"
+          },
+          {
+            "feature": "logb_min_24h",
+            "label": "24h background X-ray floor",
+            "value": -5.3208,
+            "impact_log_odds": 0.5606,
+            "direction": "increases_risk"
+          },
+          {
+            "feature": "logb_max_12h",
+            "label": "12h peak X-ray flux",
+            "value": -4.261,
+            "impact_log_odds": 0.5356,
+            "direction": "increases_risk"
+          },
+          {
+            "feature": "region_area_total",
+            "label": "Total sunspot area",
+            "value": 1680.0,
+            "impact_log_odds": 0.4322,
+            "direction": "increases_risk"
+          },
+          {
+            "feature": "logb_max_24h",
+            "label": "24h peak X-ray flux",
+            "value": -3.6533,
+            "impact_log_odds": 0.4299,
+            "direction": "increases_risk"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "timestamp_utc": "2024-05-08T00:00:00+00:00",
+          "xrsb_flux": 1.277024e-05,
+          "logb_last": -4.8938,
+          "probability_24h": 0.9039,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T01:00:00+00:00",
+          "xrsb_flux": 6.35498e-06,
+          "logb_last": -5.1969,
+          "probability_24h": 0.9003,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T02:00:00+00:00",
+          "xrsb_flux": 1.024469e-05,
+          "logb_last": -4.9895,
+          "probability_24h": 0.8898,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T03:00:00+00:00",
+          "xrsb_flux": 1.396859e-05,
+          "logb_last": -4.8548,
+          "probability_24h": 0.8894,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T04:00:00+00:00",
+          "xrsb_flux": 1.370809e-05,
+          "logb_last": -4.863,
+          "probability_24h": 0.8894,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T05:00:00+00:00",
+          "xrsb_flux": 2.51324e-05,
+          "logb_last": -4.5998,
+          "probability_24h": 0.8894,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T06:00:00+00:00",
+          "xrsb_flux": 6.611708e-05,
+          "logb_last": -4.1797,
+          "probability_24h": 0.8894,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T07:00:00+00:00",
+          "xrsb_flux": 2.81019e-05,
+          "logb_last": -4.5513,
+          "probability_24h": 0.896,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T08:00:00+00:00",
+          "xrsb_flux": 3.068624e-05,
+          "logb_last": -4.5131,
+          "probability_24h": 0.9019,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T09:00:00+00:00",
+          "xrsb_flux": 2.810757e-05,
+          "logb_last": -4.5512,
+          "probability_24h": 0.9019,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T10:00:00+00:00",
+          "xrsb_flux": 1.67581e-05,
+          "logb_last": -4.7758,
+          "probability_24h": 0.9037,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T11:00:00+00:00",
+          "xrsb_flux": 1.295443e-05,
+          "logb_last": -4.8876,
+          "probability_24h": 0.9037,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T12:00:00+00:00",
+          "xrsb_flux": 3.359635e-05,
+          "logb_last": -4.4737,
+          "probability_24h": 0.8991,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T13:00:00+00:00",
+          "xrsb_flux": 4.35386e-05,
+          "logb_last": -4.3611,
+          "probability_24h": 0.8991,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T14:00:00+00:00",
+          "xrsb_flux": 1.296342e-05,
+          "logb_last": -4.8873,
+          "probability_24h": 0.8991,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T15:00:00+00:00",
+          "xrsb_flux": 8.756e-06,
+          "logb_last": -5.0577,
+          "probability_24h": 0.8983,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T16:00:00+00:00",
+          "xrsb_flux": 6.11406e-06,
+          "logb_last": -5.2137,
+          "probability_24h": 0.895,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T17:00:00+00:00",
+          "xrsb_flux": 6.14065e-06,
+          "logb_last": -5.2118,
+          "probability_24h": 0.8887,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T18:00:00+00:00",
+          "xrsb_flux": 1.135433e-05,
+          "logb_last": -4.9448,
+          "probability_24h": 0.8896,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T19:00:00+00:00",
+          "xrsb_flux": 2.033333e-05,
+          "logb_last": -4.6918,
+          "probability_24h": 0.8872,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T20:00:00+00:00",
+          "xrsb_flux": 1.520036e-05,
+          "logb_last": -4.8181,
+          "probability_24h": 0.8814,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T21:00:00+00:00",
+          "xrsb_flux": 1.270471e-05,
+          "logb_last": -4.896,
+          "probability_24h": 0.88,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T22:00:00+00:00",
+          "xrsb_flux": 4.189892e-05,
+          "logb_last": -4.3778,
+          "probability_24h": 0.8851,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-08T23:00:00+00:00",
+          "xrsb_flux": 8.262963e-05,
+          "logb_last": -4.0829,
+          "probability_24h": 0.885,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T00:00:00+00:00",
+          "xrsb_flux": 3.643403e-05,
+          "logb_last": -4.4385,
+          "probability_24h": 0.8654,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T01:00:00+00:00",
+          "xrsb_flux": 1.602978e-05,
+          "logb_last": -4.7951,
+          "probability_24h": 0.8681,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T02:00:00+00:00",
+          "xrsb_flux": 1.660499e-05,
+          "logb_last": -4.7798,
+          "probability_24h": 0.8662,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T03:00:00+00:00",
+          "xrsb_flux": 9.34664e-06,
+          "logb_last": -5.0293,
+          "probability_24h": 0.8637,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T04:00:00+00:00",
+          "xrsb_flux": 2.338065e-05,
+          "logb_last": -4.6311,
+          "probability_24h": 0.8658,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T05:00:00+00:00",
+          "xrsb_flux": 1.206828e-05,
+          "logb_last": -4.9184,
+          "probability_24h": 0.8599,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T06:00:00+00:00",
+          "xrsb_flux": 1.011171e-05,
+          "logb_last": -4.9952,
+          "probability_24h": 0.8593,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T07:00:00+00:00",
+          "xrsb_flux": 1.691076e-05,
+          "logb_last": -4.7718,
+          "probability_24h": 0.8776,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T08:00:00+00:00",
+          "xrsb_flux": 9.85022e-06,
+          "logb_last": -5.0066,
+          "probability_24h": 0.8776,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T09:00:00+00:00",
+          "xrsb_flux": 1.737104e-05,
+          "logb_last": -4.7602,
+          "probability_24h": 0.8792,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T10:00:00+00:00",
+          "xrsb_flux": 0.00012283406,
+          "logb_last": -3.9107,
+          "probability_24h": 0.8435,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T11:00:00+00:00",
+          "xrsb_flux": 3.067579e-05,
+          "logb_last": -4.5132,
+          "probability_24h": 0.8446,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T12:00:00+00:00",
+          "xrsb_flux": 1.724605e-05,
+          "logb_last": -4.7633,
+          "probability_24h": 0.8446,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T13:00:00+00:00",
+          "xrsb_flux": 1.628545e-05,
+          "logb_last": -4.7882,
+          "probability_24h": 0.8446,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T14:00:00+00:00",
+          "xrsb_flux": 1.096362e-05,
+          "logb_last": -4.96,
+          "probability_24h": 0.8377,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T15:00:00+00:00",
+          "xrsb_flux": 7.04681e-06,
+          "logb_last": -5.152,
+          "probability_24h": 0.8368,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T16:00:00+00:00",
+          "xrsb_flux": 5.16903e-06,
+          "logb_last": -5.2866,
+          "probability_24h": 0.8265,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T17:00:00+00:00",
+          "xrsb_flux": 5.63694e-06,
+          "logb_last": -5.249,
+          "probability_24h": 0.8162,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T18:00:00+00:00",
+          "xrsb_flux": 2.384917e-05,
+          "logb_last": -4.6225,
+          "probability_24h": 0.8176,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T19:00:00+00:00",
+          "xrsb_flux": 2.109614e-05,
+          "logb_last": -4.6758,
+          "probability_24h": 0.8197,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T20:00:00+00:00",
+          "xrsb_flux": 1.049993e-05,
+          "logb_last": -4.9788,
+          "probability_24h": 0.8062,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T21:00:00+00:00",
+          "xrsb_flux": 6.87509e-06,
+          "logb_last": -5.1627,
+          "probability_24h": 0.7982,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T22:00:00+00:00",
+          "xrsb_flux": 7.17812e-06,
+          "logb_last": -5.144,
+          "probability_24h": 0.7955,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-09T23:00:00+00:00",
+          "xrsb_flux": 1.094407e-05,
+          "logb_last": -4.9608,
+          "probability_24h": 0.8106,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T00:00:00+00:00",
+          "xrsb_flux": 8.54495e-06,
+          "logb_last": -5.0683,
+          "probability_24h": 0.8042,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T01:00:00+00:00",
+          "xrsb_flux": 9.67416e-06,
+          "logb_last": -5.0144,
+          "probability_24h": 0.7997,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T02:00:00+00:00",
+          "xrsb_flux": 6.4349e-06,
+          "logb_last": -5.1915,
+          "probability_24h": 0.7938,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T03:00:00+00:00",
+          "xrsb_flux": 6.38675e-06,
+          "logb_last": -5.1947,
+          "probability_24h": 0.7773,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T04:00:00+00:00",
+          "xrsb_flux": 8.41096e-06,
+          "logb_last": -5.0752,
+          "probability_24h": 0.7689,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T05:00:00+00:00",
+          "xrsb_flux": 6.22097e-06,
+          "logb_last": -5.2061,
+          "probability_24h": 0.7712,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T06:00:00+00:00",
+          "xrsb_flux": 5.94359e-06,
+          "logb_last": -5.226,
+          "probability_24h": 0.782,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T07:00:00+00:00",
+          "xrsb_flux": 3.258282e-05,
+          "logb_last": -4.487,
+          "probability_24h": 0.7779,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T08:00:00+00:00",
+          "xrsb_flux": 6.546518e-05,
+          "logb_last": -4.184,
+          "probability_24h": 0.8066,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T09:00:00+00:00",
+          "xrsb_flux": 2.516833e-05,
+          "logb_last": -4.5991,
+          "probability_24h": 0.8087,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T10:00:00+00:00",
+          "xrsb_flux": 1.555894e-05,
+          "logb_last": -4.808,
+          "probability_24h": 0.8117,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T11:00:00+00:00",
+          "xrsb_flux": 1.133197e-05,
+          "logb_last": -4.9457,
+          "probability_24h": 0.8125,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T12:00:00+00:00",
+          "xrsb_flux": 8.59048e-06,
+          "logb_last": -5.066,
+          "probability_24h": 0.8124,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T13:00:00+00:00",
+          "xrsb_flux": 6.30811e-06,
+          "logb_last": -5.2001,
+          "probability_24h": 0.813,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T14:00:00+00:00",
+          "xrsb_flux": 5.5833e-06,
+          "logb_last": -5.2531,
+          "probability_24h": 0.8308,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T15:00:00+00:00",
+          "xrsb_flux": 1.530615e-05,
+          "logb_last": -4.8151,
+          "probability_24h": 0.8288,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T16:00:00+00:00",
+          "xrsb_flux": 5.14087e-06,
+          "logb_last": -5.289,
+          "probability_24h": 0.8222,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T17:00:00+00:00",
+          "xrsb_flux": 6.59347e-06,
+          "logb_last": -5.1809,
+          "probability_24h": 0.8179,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T18:00:00+00:00",
+          "xrsb_flux": 8.96442e-06,
+          "logb_last": -5.0475,
+          "probability_24h": 0.818,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T19:00:00+00:00",
+          "xrsb_flux": 9.75396e-06,
+          "logb_last": -5.0108,
+          "probability_24h": 0.8215,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T20:00:00+00:00",
+          "xrsb_flux": 1.091069e-05,
+          "logb_last": -4.9621,
+          "probability_24h": 0.8232,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T21:00:00+00:00",
+          "xrsb_flux": 1.261128e-05,
+          "logb_last": -4.8992,
+          "probability_24h": 0.8251,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T22:00:00+00:00",
+          "xrsb_flux": 1.941764e-05,
+          "logb_last": -4.7118,
+          "probability_24h": 0.8217,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-10T23:00:00+00:00",
+          "xrsb_flux": 1.168714e-05,
+          "logb_last": -4.9323,
+          "probability_24h": 0.8268,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T00:00:00+00:00",
+          "xrsb_flux": 9.70579e-06,
+          "logb_last": -5.013,
+          "probability_24h": 0.8326,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T01:00:00+00:00",
+          "xrsb_flux": 7.03414e-06,
+          "logb_last": -5.1528,
+          "probability_24h": 0.8327,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T02:00:00+00:00",
+          "xrsb_flux": 0.00012841763,
+          "logb_last": -3.8914,
+          "probability_24h": 0.8379,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T03:00:00+00:00",
+          "xrsb_flux": 3.439862e-05,
+          "logb_last": -4.4635,
+          "probability_24h": 0.8316,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T04:00:00+00:00",
+          "xrsb_flux": 1.031144e-05,
+          "logb_last": -4.9867,
+          "probability_24h": 0.8304,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T05:00:00+00:00",
+          "xrsb_flux": 9.93424e-06,
+          "logb_last": -5.0029,
+          "probability_24h": 0.8312,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T06:00:00+00:00",
+          "xrsb_flux": 1.018255e-05,
+          "logb_last": -4.9921,
+          "probability_24h": 0.826,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T07:00:00+00:00",
+          "xrsb_flux": 7.70881e-06,
+          "logb_last": -5.113,
+          "probability_24h": 0.8255,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T08:00:00+00:00",
+          "xrsb_flux": 9.32364e-06,
+          "logb_last": -5.0304,
+          "probability_24h": 0.8316,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T09:00:00+00:00",
+          "xrsb_flux": 1.135485e-05,
+          "logb_last": -4.9448,
+          "probability_24h": 0.8338,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T10:00:00+00:00",
+          "xrsb_flux": 1.285024e-05,
+          "logb_last": -4.8911,
+          "probability_24h": 0.835,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T11:00:00+00:00",
+          "xrsb_flux": 1.769089e-05,
+          "logb_last": -4.7523,
+          "probability_24h": 0.8316,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T12:00:00+00:00",
+          "xrsb_flux": 4.014975e-05,
+          "logb_last": -4.3963,
+          "probability_24h": 0.8316,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T13:00:00+00:00",
+          "xrsb_flux": 3.185142e-05,
+          "logb_last": -4.4969,
+          "probability_24h": 0.8316,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T14:00:00+00:00",
+          "xrsb_flux": 1.291993e-05,
+          "logb_last": -4.8887,
+          "probability_24h": 0.8304,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T15:00:00+00:00",
+          "xrsb_flux": 1.092999e-05,
+          "logb_last": -4.9614,
+          "probability_24h": 0.8304,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T16:00:00+00:00",
+          "xrsb_flux": 5.458238e-05,
+          "logb_last": -4.2629,
+          "probability_24h": 0.8316,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T17:00:00+00:00",
+          "xrsb_flux": 2.989531e-05,
+          "logb_last": -4.5244,
+          "probability_24h": 0.8316,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T18:00:00+00:00",
+          "xrsb_flux": 1.340321e-05,
+          "logb_last": -4.8728,
+          "probability_24h": 0.8304,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T19:00:00+00:00",
+          "xrsb_flux": 6.28405e-06,
+          "logb_last": -5.2018,
+          "probability_24h": 0.8308,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T20:00:00+00:00",
+          "xrsb_flux": 5.51087e-06,
+          "logb_last": -5.2588,
+          "probability_24h": 0.826,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T21:00:00+00:00",
+          "xrsb_flux": 5.99447e-06,
+          "logb_last": -5.2222,
+          "probability_24h": 0.8242,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T22:00:00+00:00",
+          "xrsb_flux": 6.8238e-06,
+          "logb_last": -5.166,
+          "probability_24h": 0.8255,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-11T23:00:00+00:00",
+          "xrsb_flux": 5.7489e-06,
+          "logb_last": -5.2404,
+          "probability_24h": 0.8281,
+          "actual_m_flare_next_24h": 1
+        },
+        {
+          "timestamp_utc": "2024-05-12T00:00:00+00:00",
+          "xrsb_flux": 4.44973e-06,
+          "logb_last": -5.3517,
+          "probability_24h": 0.825,
+          "actual_m_flare_next_24h": 1
+        }
+      ]
+    },
+    {
+      "id": "quiet_2024_baseline",
+      "name": "April 2024 \u2014 Quiet Solar Window",
+      "description": "Shows FlareCast staying calm with low false-alarm probability during quiet solar conditions.",
+      "snapshot_timestamp_utc": "2024-04-06T00:00:00+00:00",
+      "actual_m_flare_next_24h": 0,
+      "prediction": {
+        "probability_24h": 0.1418,
+        "raw_probability_24h": 0.0959,
+        "alert_triggered": false,
+        "decision_threshold": 0.5828,
+        "model_version": "flarecast-lgbm-v2.0",
+        "missing_feature_count": 0,
+        "risk_level": "LOW",
+        "color": "#22c55e",
+        "headline": "Quiet solar conditions \u2014 low M/X-flare risk for the next 24 hours",
+        "advisories": {
+          "hf_radio_aviation": "Nominal HF radio propagation across sunlit regions.",
+          "leo_satellites": "Nominal orbital environment.",
+          "power_grids_gnss": "Nominal power grid and GNSS performance."
+        },
+        "top_drivers": [
+          {
+            "feature": "logb_max_12h",
+            "label": "12h peak X-ray flux",
+            "value": -5.6855,
+            "impact_log_odds": 0.5959,
+            "direction": "increases_risk"
+          },
+          {
+            "feature": "logb_max_24h",
+            "label": "24h peak X-ray flux",
+            "value": -5.4162,
+            "impact_log_odds": 0.418,
+            "direction": "increases_risk"
+          },
+          {
+            "feature": "logb_last",
+            "label": "Current GOES X-ray flux",
+            "value": -6.3061,
+            "impact_log_odds": -0.2413,
+            "direction": "decreases_risk"
+          },
+          {
+            "feature": "n_c_72h",
+            "label": "C-class flares (last 72h)",
+            "value": 5.0,
+            "impact_log_odds": 0.2069,
+            "direction": "increases_risk"
+          },
+          {
+            "feature": "logb_max_3h",
+            "label": "3h peak X-ray flux",
+            "value": -6.0737,
+            "impact_log_odds": 0.2038,
+            "direction": "increases_risk"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "timestamp_utc": "2024-04-04T00:00:00+00:00",
+          "xrsb_flux": 3.5492e-07,
+          "logb_last": -6.4499,
+          "probability_24h": 0.0381,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T01:00:00+00:00",
+          "xrsb_flux": 3.631e-07,
+          "logb_last": -6.44,
+          "probability_24h": 0.0347,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T02:00:00+00:00",
+          "xrsb_flux": 3.4467e-07,
+          "logb_last": -6.4626,
+          "probability_24h": 0.0317,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T03:00:00+00:00",
+          "xrsb_flux": 3.2805e-07,
+          "logb_last": -6.4841,
+          "probability_24h": 0.0275,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T04:00:00+00:00",
+          "xrsb_flux": 3.3982e-07,
+          "logb_last": -6.4687,
+          "probability_24h": 0.0283,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T05:00:00+00:00",
+          "xrsb_flux": 3.5562e-07,
+          "logb_last": -6.449,
+          "probability_24h": 0.0292,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T06:00:00+00:00",
+          "xrsb_flux": 3.702e-07,
+          "logb_last": -6.4316,
+          "probability_24h": 0.0293,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T07:00:00+00:00",
+          "xrsb_flux": 3.5272e-07,
+          "logb_last": -6.4526,
+          "probability_24h": 0.0293,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T08:00:00+00:00",
+          "xrsb_flux": 3.4481e-07,
+          "logb_last": -6.4624,
+          "probability_24h": 0.0284,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T09:00:00+00:00",
+          "xrsb_flux": 3.9163e-07,
+          "logb_last": -6.4071,
+          "probability_24h": 0.0297,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T10:00:00+00:00",
+          "xrsb_flux": 4.5749e-07,
+          "logb_last": -6.3396,
+          "probability_24h": 0.0293,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T11:00:00+00:00",
+          "xrsb_flux": 4.8353e-07,
+          "logb_last": -6.3156,
+          "probability_24h": 0.0349,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T12:00:00+00:00",
+          "xrsb_flux": 3.905e-07,
+          "logb_last": -6.4084,
+          "probability_24h": 0.0344,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T13:00:00+00:00",
+          "xrsb_flux": 4.4342e-07,
+          "logb_last": -6.3532,
+          "probability_24h": 0.0394,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T14:00:00+00:00",
+          "xrsb_flux": 3.6441e-07,
+          "logb_last": -6.4384,
+          "probability_24h": 0.0389,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T15:00:00+00:00",
+          "xrsb_flux": 3.7302e-07,
+          "logb_last": -6.4283,
+          "probability_24h": 0.0389,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T16:00:00+00:00",
+          "xrsb_flux": 3.9705e-07,
+          "logb_last": -6.4012,
+          "probability_24h": 0.0382,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T17:00:00+00:00",
+          "xrsb_flux": 4.3588e-07,
+          "logb_last": -6.3606,
+          "probability_24h": 0.0384,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T18:00:00+00:00",
+          "xrsb_flux": 4.368e-07,
+          "logb_last": -6.3597,
+          "probability_24h": 0.0396,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T19:00:00+00:00",
+          "xrsb_flux": 4.2632e-07,
+          "logb_last": -6.3703,
+          "probability_24h": 0.042,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T20:00:00+00:00",
+          "xrsb_flux": 3.5403e-07,
+          "logb_last": -6.451,
+          "probability_24h": 0.0396,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T21:00:00+00:00",
+          "xrsb_flux": 3.907e-07,
+          "logb_last": -6.4082,
+          "probability_24h": 0.0399,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T22:00:00+00:00",
+          "xrsb_flux": 4.8502e-07,
+          "logb_last": -6.3142,
+          "probability_24h": 0.0381,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-04T23:00:00+00:00",
+          "xrsb_flux": 4.2689e-07,
+          "logb_last": -6.3697,
+          "probability_24h": 0.0378,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T00:00:00+00:00",
+          "xrsb_flux": 4.1137e-07,
+          "logb_last": -6.3858,
+          "probability_24h": 0.038,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T01:00:00+00:00",
+          "xrsb_flux": 4.1382e-07,
+          "logb_last": -6.3832,
+          "probability_24h": 0.0413,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T02:00:00+00:00",
+          "xrsb_flux": 4.4033e-07,
+          "logb_last": -6.3562,
+          "probability_24h": 0.0418,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T03:00:00+00:00",
+          "xrsb_flux": 6.2221e-07,
+          "logb_last": -6.2061,
+          "probability_24h": 0.1398,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T04:00:00+00:00",
+          "xrsb_flux": 1.50959e-06,
+          "logb_last": -5.8211,
+          "probability_24h": 0.2988,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T05:00:00+00:00",
+          "xrsb_flux": 5.886e-07,
+          "logb_last": -6.2302,
+          "probability_24h": 0.1858,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T06:00:00+00:00",
+          "xrsb_flux": 4.6575e-07,
+          "logb_last": -6.3318,
+          "probability_24h": 0.1362,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T07:00:00+00:00",
+          "xrsb_flux": 4.478e-07,
+          "logb_last": -6.3489,
+          "probability_24h": 0.127,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T08:00:00+00:00",
+          "xrsb_flux": 4.3553e-07,
+          "logb_last": -6.361,
+          "probability_24h": 0.1318,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T09:00:00+00:00",
+          "xrsb_flux": 4.9757e-07,
+          "logb_last": -6.3031,
+          "probability_24h": 0.137,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T10:00:00+00:00",
+          "xrsb_flux": 7.607e-07,
+          "logb_last": -6.1188,
+          "probability_24h": 0.1996,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T11:00:00+00:00",
+          "xrsb_flux": 5.9351e-07,
+          "logb_last": -6.2266,
+          "probability_24h": 0.1897,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T12:00:00+00:00",
+          "xrsb_flux": 6.0494e-07,
+          "logb_last": -6.2183,
+          "probability_24h": 0.1881,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T13:00:00+00:00",
+          "xrsb_flux": 5.7667e-07,
+          "logb_last": -6.2391,
+          "probability_24h": 0.1484,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T14:00:00+00:00",
+          "xrsb_flux": 8.5895e-07,
+          "logb_last": -6.066,
+          "probability_24h": 0.247,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T15:00:00+00:00",
+          "xrsb_flux": 5.6475e-07,
+          "logb_last": -6.2481,
+          "probability_24h": 0.1818,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T16:00:00+00:00",
+          "xrsb_flux": 6.9599e-07,
+          "logb_last": -6.1574,
+          "probability_24h": 0.2371,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T17:00:00+00:00",
+          "xrsb_flux": 6.5728e-07,
+          "logb_last": -6.1823,
+          "probability_24h": 0.251,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T18:00:00+00:00",
+          "xrsb_flux": 7.7979e-07,
+          "logb_last": -6.108,
+          "probability_24h": 0.2976,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T19:00:00+00:00",
+          "xrsb_flux": 5.8442e-07,
+          "logb_last": -6.2333,
+          "probability_24h": 0.2783,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T20:00:00+00:00",
+          "xrsb_flux": 4.6405e-07,
+          "logb_last": -6.3334,
+          "probability_24h": 0.1739,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T21:00:00+00:00",
+          "xrsb_flux": 5.8658e-07,
+          "logb_last": -6.2317,
+          "probability_24h": 0.2516,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T22:00:00+00:00",
+          "xrsb_flux": 6.13e-07,
+          "logb_last": -6.2125,
+          "probability_24h": 0.2487,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-05T23:00:00+00:00",
+          "xrsb_flux": 5.0114e-07,
+          "logb_last": -6.3,
+          "probability_24h": 0.1666,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T00:00:00+00:00",
+          "xrsb_flux": 4.9425e-07,
+          "logb_last": -6.3061,
+          "probability_24h": 0.1418,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T01:00:00+00:00",
+          "xrsb_flux": 4.7279e-07,
+          "logb_last": -6.3253,
+          "probability_24h": 0.1168,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T02:00:00+00:00",
+          "xrsb_flux": 9.7621e-07,
+          "logb_last": -6.0105,
+          "probability_24h": 0.2528,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T03:00:00+00:00",
+          "xrsb_flux": 4.8631e-07,
+          "logb_last": -6.3131,
+          "probability_24h": 0.1595,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T04:00:00+00:00",
+          "xrsb_flux": 4.4208e-07,
+          "logb_last": -6.3545,
+          "probability_24h": 0.1563,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T05:00:00+00:00",
+          "xrsb_flux": 4.838e-07,
+          "logb_last": -6.3153,
+          "probability_24h": 0.1453,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T06:00:00+00:00",
+          "xrsb_flux": 6.3782e-07,
+          "logb_last": -6.1953,
+          "probability_24h": 0.1996,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T07:00:00+00:00",
+          "xrsb_flux": 6.2507e-07,
+          "logb_last": -6.2041,
+          "probability_24h": 0.1945,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T08:00:00+00:00",
+          "xrsb_flux": 5.2839e-07,
+          "logb_last": -6.277,
+          "probability_24h": 0.1256,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T09:00:00+00:00",
+          "xrsb_flux": 4.5073e-07,
+          "logb_last": -6.3461,
+          "probability_24h": 0.1186,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T10:00:00+00:00",
+          "xrsb_flux": 5.1425e-07,
+          "logb_last": -6.2888,
+          "probability_24h": 0.1213,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T11:00:00+00:00",
+          "xrsb_flux": 5.1806e-07,
+          "logb_last": -6.2856,
+          "probability_24h": 0.1213,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T12:00:00+00:00",
+          "xrsb_flux": 4.8933e-07,
+          "logb_last": -6.3104,
+          "probability_24h": 0.1138,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T13:00:00+00:00",
+          "xrsb_flux": 5.4941e-07,
+          "logb_last": -6.2601,
+          "probability_24h": 0.1234,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T14:00:00+00:00",
+          "xrsb_flux": 4.7264e-07,
+          "logb_last": -6.3255,
+          "probability_24h": 0.0786,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T15:00:00+00:00",
+          "xrsb_flux": 4.3467e-07,
+          "logb_last": -6.3618,
+          "probability_24h": 0.078,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T16:00:00+00:00",
+          "xrsb_flux": 4.4949e-07,
+          "logb_last": -6.3473,
+          "probability_24h": 0.0766,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T17:00:00+00:00",
+          "xrsb_flux": 4.7514e-07,
+          "logb_last": -6.3232,
+          "probability_24h": 0.0767,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T18:00:00+00:00",
+          "xrsb_flux": 4.2371e-07,
+          "logb_last": -6.3729,
+          "probability_24h": 0.0703,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T19:00:00+00:00",
+          "xrsb_flux": 4.2361e-07,
+          "logb_last": -6.373,
+          "probability_24h": 0.0681,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T20:00:00+00:00",
+          "xrsb_flux": 3.8071e-07,
+          "logb_last": -6.4194,
+          "probability_24h": 0.0658,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T21:00:00+00:00",
+          "xrsb_flux": 3.7978e-07,
+          "logb_last": -6.4205,
+          "probability_24h": 0.0658,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T22:00:00+00:00",
+          "xrsb_flux": 4.8126e-07,
+          "logb_last": -6.3176,
+          "probability_24h": 0.0675,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-06T23:00:00+00:00",
+          "xrsb_flux": 4.2483e-07,
+          "logb_last": -6.3718,
+          "probability_24h": 0.0675,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T00:00:00+00:00",
+          "xrsb_flux": 4.1619e-07,
+          "logb_last": -6.3807,
+          "probability_24h": 0.0675,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T01:00:00+00:00",
+          "xrsb_flux": 4.4209e-07,
+          "logb_last": -6.3545,
+          "probability_24h": 0.1103,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T02:00:00+00:00",
+          "xrsb_flux": 3.9291e-07,
+          "logb_last": -6.4057,
+          "probability_24h": 0.1103,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T03:00:00+00:00",
+          "xrsb_flux": 3.8828e-07,
+          "logb_last": -6.4109,
+          "probability_24h": 0.1103,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T04:00:00+00:00",
+          "xrsb_flux": 3.5941e-07,
+          "logb_last": -6.4444,
+          "probability_24h": 0.1072,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T05:00:00+00:00",
+          "xrsb_flux": 3.8382e-07,
+          "logb_last": -6.4159,
+          "probability_24h": 0.1072,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T06:00:00+00:00",
+          "xrsb_flux": 3.9631e-07,
+          "logb_last": -6.402,
+          "probability_24h": 0.1072,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T07:00:00+00:00",
+          "xrsb_flux": 3.8036e-07,
+          "logb_last": -6.4198,
+          "probability_24h": 0.1035,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T08:00:00+00:00",
+          "xrsb_flux": 3.6893e-07,
+          "logb_last": -6.4331,
+          "probability_24h": 0.1035,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T09:00:00+00:00",
+          "xrsb_flux": 3.5961e-07,
+          "logb_last": -6.4442,
+          "probability_24h": 0.1007,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T10:00:00+00:00",
+          "xrsb_flux": 3.756e-07,
+          "logb_last": -6.4253,
+          "probability_24h": 0.0884,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T11:00:00+00:00",
+          "xrsb_flux": 3.6501e-07,
+          "logb_last": -6.4377,
+          "probability_24h": 0.0884,
+          "actual_m_flare_next_24h": 0
+        },
+        {
+          "timestamp_utc": "2024-04-07T12:00:00+00:00",
+          "xrsb_flux": 3.9074e-07,
+          "logb_last": -6.4081,
+          "probability_24h": 0.0884,
+          "actual_m_flare_next_24h": 0
+        }
+      ]
+    }
+  ]
+}
