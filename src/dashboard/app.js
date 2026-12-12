@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════
    FLARECAST · DATA PIPELINE, PLAIN-ENGLISH UX & INTERACTIVE CHARTS
+   Supports: FastAPI Backend -> Live NOAA SWPC + Static Replays -> Demo
    ═══════════════════════════════════════════════════════════════════ */
 
 (function () {
@@ -9,16 +10,18 @@
   const state = {
     payload: null,
     sourceLabel: 'Demo Data',
-    mode: 'auto',
+    mode: 'auto', // 'auto' | 'noaa' | 'demo'
     apiUrl: new URLSearchParams(window.location.search).get('api') || localStorage.getItem(STORAGE_API_KEY) || '',
     selectedProfile: 'Polar Aviation',
     activeTab: 'live',
+    chartHours: 48,
     countdown: 60,
     lastError: '',
     evaluationMetrics: null,
     metricsError: '',
     replayId: '',
     replays: [],
+    staticReplaysRaw: null,
     health: null
   };
 
@@ -94,7 +97,15 @@
       },
       benchmark: { noaa_swpc: 0.30, persistence: 0.0 },
       profiles: { 'HF Radio': 0.15, 'Polar Aviation': 0.30, 'Satellite Ops': 0.55 },
-      shap: { base_rate: null, drivers: [] },
+      shap: {
+        base_rate: null,
+        drivers: [
+          { label: 'Short-band heating spike', value: 0.62, rawValue: 0.30, direction: 'increases_risk' },
+          { label: 'Recent C-class burst count (24h)', value: 0.41, rawValue: 3, direction: 'increases_risk' },
+          { label: 'Active sunspot complexity (βγδ)', value: 0.29, rawValue: 'βγδ', direction: 'increases_risk' },
+          { label: 'Hours since last M+ (>48h)', value: -0.24, rawValue: 54, direction: 'decreases_risk' }
+        ]
+      },
       flux: { time: times, long: longArr, short: shortArr },
       metrics: null
     };
@@ -164,6 +175,95 @@
     return state.evaluationMetrics;
   }
 
+  async function ensureStaticReplays() {
+    if (window.location.protocol === 'file:') return null;
+    if (state.staticReplaysRaw) {
+      if (state.replays.length === 0) {
+        state.replays = state.staticReplaysRaw.map(r => ({ id: r.id, name: r.name }));
+        updateReplayOptions();
+      }
+      return state.staticReplaysRaw;
+    }
+    try {
+      const res = await fetch('../../models/storm_replays.json', { cache: 'no-store' });
+      if (!res.ok) return null;
+      const json = await res.json();
+      if (Array.isArray(json?.replays)) {
+        state.staticReplaysRaw = json.replays;
+        state.replays = json.replays.map(r => ({ id: r.id, name: r.name }));
+        updateReplayOptions();
+      }
+      return state.staticReplaysRaw;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function formatStaticReplayPayload(storm, metrics) {
+    const pred = storm.prediction || {};
+    const timeline = Array.isArray(storm.timeline) ? storm.timeline : [];
+    const snapTs = storm.snapshot_timestamp_utc;
+    let currentFlux = 1e-8;
+    const snapPt = timeline.find(pt => pt.timestamp_utc === snapTs && pt.xrsb_flux != null);
+    if (snapPt) {
+      currentFlux = Number(snapPt.xrsb_flux);
+    } else if (timeline.length && timeline[timeline.length - 1].xrsb_flux != null) {
+      currentFlux = Number(timeline[timeline.length - 1].xrsb_flux);
+    }
+
+    const rows = timeline.filter(r => r.timestamp_utc && Number.isFinite(Number(r.xrsb_flux)) && Number(r.xrsb_flux) > 0);
+    const snapIdx = rows.findIndex(r => r.timestamp_utc === snapTs);
+    const visibleRows = snapIdx >= 0 ? rows.slice(0, snapIdx + 1) : rows;
+    const tailRows = visibleRows.length >= 2 ? visibleRows : rows;
+    const hasM24 = tailRows.slice(-24).some(r => Number(r.xrsb_flux) >= 1e-5);
+
+    return {
+      meta: {
+        mock: false,
+        issued_utc: storm.snapshot_timestamp_utc,
+        satellite: 'GOES-18',
+        forecast_label: 'FlareCast Replay',
+        data_source: 'replay',
+        replay_meta: {
+          id: storm.id,
+          name: storm.name,
+          description: storm.description || '',
+          actual_m_flare_next_24h: storm.actual_m_flare_next_24h
+        }
+      },
+      current: {
+        flux_wm2: currentFlux,
+        hardness_ratio: null,
+        hardness_change_pct: null
+      },
+      forecast: {
+        probability: Number(pred.probability_24h),
+        ci_low: null,
+        ci_high: null,
+        climatology: metrics?.climatology ?? 0.45
+      },
+      benchmark: {
+        noaa_swpc: null,
+        persistence: hasM24 ? 1.0 : 0.0
+      },
+      shap: {
+        base_rate: null,
+        drivers: (pred.top_drivers || []).map(d => ({
+          label: d.label || d.feature || 'Unknown',
+          value: Number(d.impact_log_odds) || 0,
+          rawValue: d.value,
+          direction: d.direction
+        }))
+      },
+      flux: {
+        time: tailRows.map(r => r.timestamp_utc),
+        long: tailRows.map(r => Number(r.xrsb_flux)),
+        short: tailRows.map(() => null)
+      },
+      metrics
+    };
+  }
+
   // ── 2. LIVE NOAA SWPC FETCHER ──
   async function fetchLiveNoaaPayload() {
     const [xrayRes, probRes] = await Promise.all([
@@ -227,7 +327,7 @@
         probability: noaaM,
         ci_low: null,
         ci_high: null,
-        climatology: null
+        climatology: state.evaluationMetrics?.climatology ?? 0.45
       },
       benchmark: { noaa_swpc: noaaM, persistence },
       shap: { base_rate: null, drivers: [] },
@@ -243,12 +343,14 @@
 
   function updateReplayOptions() {
     const select = document.getElementById('replaySelect');
+    const prev = state.replayId;
     select.replaceChildren(new Option('Live Sun (NOAA)', ''));
     for (const replay of state.replays) {
-      select.add(new Option(`${replay.name} (${replay.id})`, replay.id));
+      select.add(new Option(`${replay.name}`, replay.id));
     }
-    select.value = state.replayId;
-    select.classList.toggle('hidden', !state.apiUrl || state.replays.length === 0);
+    select.value = prev;
+    const hasReplays = state.replays.length > 0 && (Boolean(state.apiUrl) || Boolean(state.staticReplaysRaw));
+    select.classList.toggle('hidden', !hasReplays);
   }
 
   async function fetchApiPayload(apiBase) {
@@ -317,6 +419,7 @@
           label: driver.label || driver.feature || 'Unknown feature',
           feature: driver.feature || '',
           rawValue: driver.value ?? null,
+          direction: driver.direction || null,
           value: Number(driver.impact_log_odds) || 0
         }))
       },
@@ -333,31 +436,19 @@
   async function loadData() {
     state.lastError = '';
 
-    if (state.mode === 'noaa') {
-      try {
-        state.payload = await fetchLiveNoaaPayload();
-        try {
-          state.payload.metrics = await loadEvaluationMetrics();
-        } catch (err) {
-          state.metricsError = `Evaluation metrics unavailable: ${err.message}`;
-        }
-        state.sourceLabel = 'Live NOAA SWPC';
-        renderAll();
-        return;
-      } catch (err) {
-        state.lastError = err.message;
-      }
+    if (state.mode === 'demo') {
+      state.payload = createMockPayload();
+      try { state.payload.metrics = await loadEvaluationMetrics(); } catch (_) {}
+      state.sourceLabel = 'Demo Preview';
+      renderAll();
+      return;
     }
 
     const cleanApi = state.apiUrl.replace(/\/+$/, '');
-    if (cleanApi) {
+    if (state.mode === 'auto' && cleanApi) {
       try {
         state.payload = await fetchApiPayload(cleanApi);
         const replayName = state.payload.meta.replay_meta?.name;
-        if (!replayName && state.payload.meta.data_source === 'cached' && !state._cachedRetried) {
-          state._cachedRetried = true;
-          setTimeout(() => { if (!state.replayId && state.mode === 'auto') loadData(); }, 3000);
-        }
         state.sourceLabel = replayName
           ? `Replay: ${replayName}`
           : `Live API (${state.payload.meta.data_source || 'live'})`;
@@ -368,13 +459,37 @@
       }
     }
 
-    state.payload = createMockPayload();
-    try {
-      state.payload.metrics = await loadEvaluationMetrics();
-    } catch (err) {
+    // Static website mode (e.g. Vercel): load evaluation metrics & storm replays in parallel
+    let metrics = null;
+    try { metrics = await loadEvaluationMetrics(); } catch (err) {
       state.metricsError = `Evaluation metrics unavailable: ${err.message}`;
     }
-    state.sourceLabel = state.lastError ? 'Demo Fallback' : 'Demo Mode';
+    const staticReplays = await ensureStaticReplays();
+
+    if (state.mode === 'auto' && state.replayId && staticReplays) {
+      const storm = staticReplays.find(r => r.id === state.replayId);
+      if (storm) {
+        state.payload = formatStaticReplayPayload(storm, metrics);
+        state.sourceLabel = `Replay: ${storm.name}`;
+        renderAll();
+        return;
+      }
+    }
+
+    // In 'noaa' or static website 'auto' mode (no API configured), stream live NOAA SWPC
+    try {
+      state.payload = await fetchLiveNoaaPayload();
+      state.payload.metrics = metrics;
+      state.sourceLabel = 'Live NOAA SWPC';
+      renderAll();
+      return;
+    } catch (err) {
+      if (!state.lastError) state.lastError = `NOAA offline (${err.message})`;
+    }
+
+    state.payload = createMockPayload();
+    state.payload.metrics = metrics;
+    state.sourceLabel = state.lastError ? 'Demo Fallback' : 'Demo Preview';
     renderAll();
   }
 
@@ -416,8 +531,17 @@
     return { label: 'Severe Risk', cls: 'severe', rdesc: 'R3+ Alert', color: '#f43f5e' };
   }
 
-  function buildVerdictCopy(p, profile, cutoff) {
+  function buildVerdictCopy(p, profile, cutoff, replayMeta) {
     const cutPct = `${Math.round(cutoff * 100)}%`;
+    if (replayMeta) {
+      const outcome = replayMeta.actual_m_flare_next_24h === 1
+        ? 'Verified Outcome: M/X flare DID occur within 24h.'
+        : 'Verified Outcome: No M/X flare occurred within 24h.';
+      return {
+        title: replayMeta.name,
+        desc: `${replayMeta.description} ${outcome}`
+      };
+    }
     if (profile === 'General') {
       if (p < 0.25) return { title: 'Calm space weather ahead', desc: 'Everyday GPS, cell networks, and power grids are safe. Minor high-latitude radio fades are unlikely.' };
       if (p < 0.55) return { title: 'Moderate solar activity expected', desc: 'Normal daily technology is safe; shortwave radio users or polar flights may see brief interference.' };
@@ -442,11 +566,34 @@
       return { color: 'var(--green)', text: ok };
     };
     return [
-      { name: 'HF Radio', ...pick(0.15, 0.50, 'Clear propagation on sunlit paths.', 'Brief high-frequency fades possible.', 'Blackouts likely; use backup frequencies.') },
-      { name: 'Polar Aviation', ...pick(0.30, 0.60, 'Normal polar flight routes.', 'Prepare satellite backup for polar routes.', 'Consider rerouting polar flights.') },
-      { name: 'Satellites', ...pick(0.55, 0.80, 'Normal spacecraft operations.', 'Minor drag & signal noise possible.', 'Consider safe mode for sensitive craft.') },
-      { name: 'Power Grids & Everyday', ...pick(0.60, 0.85, 'No impact on grids or phones.', 'Low risk; watch follow-on CME alerts.', 'Monitor regional grid storm advisories.') }
+      { name: 'HF Radio', profile: 'HF Radio', cutoff: '15%', ...pick(0.15, 0.50, 'Clear propagation on sunlit paths.', 'Brief high-frequency fades possible.', 'Blackouts likely; use backup frequencies.') },
+      { name: 'Polar Aviation', profile: 'Polar Aviation', cutoff: '30%', ...pick(0.30, 0.60, 'Normal polar flight routes.', 'Prepare satellite backup for polar routes.', 'Consider rerouting polar flights.') },
+      { name: 'Satellites', profile: 'Satellite Ops', cutoff: '55%', ...pick(0.55, 0.80, 'Normal spacecraft operations.', 'Minor drag & signal noise possible.', 'Consider safe mode for sensitive craft.') },
+      { name: 'Power Grids & Everyday', profile: 'General', cutoff: '50%', ...pick(0.60, 0.85, 'No impact on grids or phones.', 'Low risk; watch follow-on CME alerts.', 'Monitor regional grid storm advisories.') }
     ];
+  }
+
+  // Smoothly animate numeric counter on hero percentage
+  let lastDisplayedPct = null;
+  function animateBigOdds(targetPct) {
+    const el = document.getElementById('bigOdds');
+    if (lastDisplayedPct === null || Math.abs(targetPct - lastDisplayedPct) === 0) {
+      el.innerHTML = `${targetPct}<span>%</span>`;
+      lastDisplayedPct = targetPct;
+      return;
+    }
+    const start = lastDisplayedPct;
+    const t0 = performance.now();
+    const dur = 420;
+    function step(now) {
+      const k = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - k, 3);
+      const val = Math.round(start + (targetPct - start) * eased);
+      el.innerHTML = `${val}<span>%</span>`;
+      if (k < 1) requestAnimationFrame(step);
+      else lastDisplayedPct = targetPct;
+    }
+    requestAnimationFrame(step);
   }
 
   // ── 5. RENDER ALL ──
@@ -462,16 +609,14 @@
     const p = fc.probability;
     const risk = riskMeta(p);
 
-    // Header status badge
     const dot = document.getElementById('statusDot');
     const isLiveSource = state.sourceLabel.includes('Live') || state.sourceLabel.startsWith('Replay:');
     dot.className = 'pulse-dot' + (isLiveSource ? '' : (state.lastError ? ' err' : ' mock'));
     const issuedShort = (d.meta.issued_utc || '').slice(0, 16).replace('T', ' ');
-    const statusError = state.lastError ? ` · ${state.lastError}` : '';
+    const statusError = state.lastError && !isLiveSource ? ` · ${state.lastError}` : '';
     document.getElementById('statusText').textContent = `${d.meta.satellite || 'GOES-18'} · ${state.sourceLabel} · ${issuedShort} UTC${statusError}`;
     document.getElementById('forecastSourceLabel').textContent = d.meta.forecast_label || 'FlareCast AI';
 
-    // Hero Verdict
     const pctNum = Math.round(p * 100);
     const hasConfidenceInterval = Number.isFinite(fc.ci_low) && Number.isFinite(fc.ci_high);
     const loStr = hasConfidenceInterval ? `${Math.round(fc.ci_low * 100)}%` : '';
@@ -481,10 +626,21 @@
     riskPill.className = `risk-pill ${risk.cls}`;
     riskPill.textContent = `${risk.label} · ${risk.rdesc}`;
 
-    document.getElementById('bigOdds').innerHTML = `${pctNum}<span>%</span>`;
-    const copy = buildVerdictCopy(p, state.selectedProfile, cutoff);
+    // Orbital Gauge around Hero Percentage (r=46 -> circ=289.03)
+    const orbCirc = 289.03;
+    const orbFill = document.getElementById('heroOrbitalArc');
+    const orbCut = document.getElementById('heroCutoffTick');
+    if (orbFill && orbCut) {
+      orbFill.style.stroke = risk.color;
+      orbFill.style.strokeDashoffset = (orbCirc * (1 - p)).toFixed(2);
+      orbCut.style.strokeDashoffset = (-orbCirc * cutoff).toFixed(2);
+    }
+
+    animateBigOdds(pctNum);
+    const copy = buildVerdictCopy(p, state.selectedProfile, cutoff, d.meta.replay_meta);
     document.getElementById('verdictTitle').textContent = copy.title;
     document.getElementById('verdictDesc').textContent = copy.desc;
+
     const ciEl = document.getElementById('ciRangeText');
     if (hasConfidenceInterval) {
       ciEl.parentElement.innerHTML = `Uncertainty interval: <strong id="ciRangeText">${loStr} – ${hiStr}</strong>`;
@@ -534,12 +690,26 @@
     renderEvaluation(d.metrics);
   }
 
-  // ── 6. FLUX CHART ──
+  // ── 6. FLUX CHART WITH TIME-WINDOW ZOOM & TRACKING DOT ──
   function renderFluxChart(d) {
     const svg = document.getElementById('fluxSvg');
-    const rawTimes = d.flux.time.map(t => Date.parse(t));
-    const rawLong = d.flux.long;
-    const rawShort = d.flux.short;
+    const allTimes = d.flux.time.map(t => Date.parse(t));
+    const allLong = d.flux.long;
+    const allShort = d.flux.short;
+    if (allTimes.length < 2) return;
+
+    const latestMs = allTimes[allTimes.length - 1];
+    const windowStartMs = latestMs - state.chartHours * 3600 * 1000;
+    const rawTimes = [], rawLong = [], rawShort = [];
+    for (let i = 0; i < allTimes.length; i++) {
+      if (allTimes[i] >= windowStartMs) {
+        rawTimes.push(allTimes[i]);
+        rawLong.push(allLong[i]);
+        rawShort.push(allShort[i]);
+      }
+    }
+    if (rawTimes.length < 2) return;
+
     let times = rawTimes, longVals = rawLong, shortVals = rawShort;
     if (rawTimes.length > 480) {
       const step = Math.ceil(rawTimes.length / 480);
@@ -590,7 +760,7 @@
           <stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/>
         </linearGradient>
         <linearGradient id="traceFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.20"/>
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
           <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
         </linearGradient>
       </defs>
@@ -615,9 +785,13 @@
       out += `<text x="${pad.l - 8}" y="${Number(y) + 3}" text-anchor="end" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="10">10${toSuperscript(exp)}</text>`;
     }
 
-    for (const h of [-48, -36, -24, -12, 0, 12, 24]) {
+    const hourTicks = state.chartHours === 12
+      ? [-12, -9, -6, -3, 0, 12, 24]
+      : (state.chartHours === 24 ? [-24, -18, -12, -6, 0, 12, 24] : [-48, -36, -24, -12, 0, 12, 24]);
+
+    for (const h of hourTicks) {
       const ms = tNow + h * 3600 * 1000;
-      if (ms < tStart - 3600000) continue;
+      if (ms < tStart - 1800000) continue;
       const x = xScale(ms).toFixed(1);
       out += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${pad.t + ph}" stroke="rgba(255,255,255,0.06)"/>`;
       const lbl = h === 0 ? 'NOW' : (h > 0 ? `+${h}h` : `${h}h`);
@@ -663,7 +837,7 @@
       <g>
         <rect x="${boxX}" y="${boxY}" width="158" height="84" rx="10" fill="rgba(4,9,18,0.88)" stroke="rgba(255,255,255,0.14)"/>
         <text x="${boxX + 12}" y="${boxY + 19}" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">NEXT 24 HOURS</text>
-        <text x="${boxX + 12}" y="${boxY + 38}" fill="#f1f5f9" font-family="Inter, sans-serif" font-size="11.5">${forecastLabel}: ${pct}% ${intervalLabel}</text>
+        <text x="${boxX + 12}" y="${boxY + 38}" fill="#f1f5f9" font-family="Inter, sans-serif" font-size="11.5">${escapeHtml(forecastLabel)}: ${pct}% ${intervalLabel}</text>
         <text x="${boxX + 12}" y="${boxY + 54}" fill="#94a3b8" font-family="Inter, sans-serif" font-size="11.5">NOAA: ${noaaLabel}</text>
         <text x="${boxX + 12}" y="${boxY + 70}" fill="#64748b" font-family="Inter, sans-serif" font-size="11.5">Same-as-Today: ${persistenceLabel}</text>
       </g>
@@ -678,7 +852,10 @@
       const rect = svg.getBoundingClientRect();
       const svgX = ((e.clientX - rect.left) / rect.width) * W;
       if (svgX < pad.l || svgX > xNow) {
-        document.getElementById('hoverGuide').setAttribute('opacity', '0');
+        ['hoverGuide', 'hoverDotLong', 'hoverDotShort'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.setAttribute('opacity', '0');
+        });
         hideTooltip();
         return;
       }
@@ -692,9 +869,11 @@
       const lf = longVals[bestIdx];
       const sf = shortVals[bestIdx];
       const guide = document.getElementById('hoverGuide');
-      guide.setAttribute('x1', hx);
-      guide.setAttribute('x2', hx);
-      guide.setAttribute('opacity', '0.85');
+      if (guide) {
+        guide.setAttribute('x1', hx);
+        guide.setAttribute('x2', hx);
+        guide.setAttribute('opacity', '0.85');
+      }
 
       const dotL = document.getElementById('hoverDotLong');
       if (dotL) {
@@ -728,12 +907,12 @@
     };
   }
 
-  // ── 7. SHAP DRIVERS ──
+  // ── 7. SHAP DRIVERS (INTERACTIVE TOOLTIPS) ──
   function renderShap(shap) {
     const drivers = [...(shap?.drivers || [])].sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
     document.getElementById('shapEq').textContent = drivers.length
-      ? 'Feature impacts are shown in log-odds space; they are not percentage-point changes.'
-      : 'Model driver data is unavailable for this source.';
+      ? 'Feature impacts in log-odds space (hover any bar for feature telemetry).'
+      : 'Model driver breakdown is shown in FlareCast AI / Replay modes.';
 
     const maxAbs = Math.max(0.10, ...drivers.map(d => Math.abs(d.value)));
     const zeroPct = 34;
@@ -773,7 +952,7 @@
     document.querySelectorAll('#shapList .shap-interactive').forEach(row => {
       const drv = drivers[Number(row.dataset.idx)];
       row.addEventListener('mouseenter', (e) => showTooltip(e, shapExplain(drv)));
-      row.addEventListener('mousemove', (e) => showTooltip(e, shapExplain(drv)));
+      row.addEventListener('mousemove', moveTooltip);
       row.addEventListener('mouseleave', hideTooltip);
     });
   }
@@ -830,10 +1009,12 @@
     `;
   }
 
-  // ── 8. SECTORS ──
+  // ── 8. SECTORS (CLICKABLE TO SWITCH PROFILE) ──
   function renderSectors(p) {
-    document.getElementById('sectorList').innerHTML = getSectorStatuses(p).map(s => `
-      <div class="sector-item">
+    const sectors = getSectorStatuses(p);
+    const list = document.getElementById('sectorList');
+    list.innerHTML = sectors.map((s, idx) => `
+      <div class="sector-item" data-sector-idx="${idx}">
         <span class="sector-dot" style="background:${s.color}; box-shadow: 0 0 8px ${s.color};"></span>
         <div>
           <div class="sector-name">${s.name}</div>
@@ -841,6 +1022,19 @@
         </div>
       </div>
     `).join('');
+
+    list.querySelectorAll('.sector-item').forEach(item => {
+      const s = sectors[Number(item.dataset.sectorIdx)];
+      item.addEventListener('mouseenter', (e) => {
+        showTooltip(e, `${s.name}\nAlert cut-off: ${s.cutoff}\nClick to view as ${s.profile} profile`);
+      });
+      item.addEventListener('mousemove', moveTooltip);
+      item.addEventListener('mouseleave', hideTooltip);
+      item.addEventListener('click', () => {
+        const targetBtn = document.querySelector(`.seg-btn[data-profile="${s.profile}"]`);
+        if (targetBtn) targetBtn.click();
+      });
+    });
   }
 
   // ── 9. EVALUATION VIEW ──
@@ -915,23 +1109,50 @@
       dot.addEventListener('mouseenter', (e) => {
         showTooltip(e, `Predicted bin: ${Math.round(rel.bin_center[i] * 100)}%\nObserved: ${Math.round(rel.observed[i] * 100)}%\n95% CI: ${Math.round(rel.ci_low[i] * 100)}%–${Math.round(rel.ci_high[i] * 100)}%\nForecasts: ${rel.count[i].toLocaleString()}`);
       });
-      dot.addEventListener('mousemove', (e) => showTooltip(e, tooltip.textContent));
+      dot.addEventListener('mousemove', moveTooltip);
       dot.addEventListener('mouseleave', hideTooltip);
     });
     renderThresholdExplorer(metrics);
   }
 
-  // ── 10. TOOLTIP & INTERACTIONS ──
+  // ── 10. TOOLTIP & STATIC HOVER BINDINGS ──
   const tooltip = document.getElementById('tooltip');
+  function moveTooltip(e) {
+    tooltip.style.left = `${Math.min(window.innerWidth - 290, e.clientX + 14)}px`;
+    tooltip.style.top = `${Math.max(12, e.clientY - 24)}px`;
+  }
   function showTooltip(e, text) {
     tooltip.textContent = text;
     tooltip.classList.add('visible');
-    tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
-    tooltip.style.top = `${Math.max(12, e.clientY - 24)}px`;
+    moveTooltip(e);
   }
   function hideTooltip() { tooltip.classList.remove('visible'); }
 
-  // Profile buttons
+  const bandDetails = {
+    A: 'A-Class (<10⁻⁷ W/m²)\nSolar background calm. Zero terrestrial impact.',
+    B: 'B-Class (10⁻⁷–10⁻⁶ W/m²)\nQuiet Sun. Normal radio & satellite operations.',
+    C: 'C-Class (10⁻⁶–10⁻⁵ W/m²)\nMinor flares. Rarely disrupts Earth systems.',
+    M: 'M-Class (10⁻⁵–10⁻⁴ W/m²)\nForecast target! Causes R1–R2 sunlit HF radio blackouts.',
+    X: 'X-Class (≥10⁻⁴ W/m²)\nMajor flares (R3–R5). Wide radio blackouts & satellite drag.'
+  };
+  document.querySelectorAll('#scaleBar .scale-seg').forEach(seg => {
+    seg.addEventListener('mouseenter', (e) => showTooltip(e, bandDetails[seg.dataset.band] || ''));
+    seg.addEventListener('mousemove', moveTooltip);
+    seg.addEventListener('mouseleave', hideTooltip);
+  });
+
+  const benchDetails = {
+    fc: 'FlareCast\nCalibrated LightGBM / Live probability forecast with strict 24h anti-leakage pipeline.',
+    noaa: 'NOAA Official\nHuman-issued 24-hour M1.0+ forecast published by NOAA Space Weather Prediction Center.',
+    pers: 'Same-as-Today (Persistence)\nNaive baseline: predicts 100% if an M1.0+ flare occurred in the last 24h, otherwise 0%.'
+  };
+  document.querySelectorAll('.bench-row').forEach(row => {
+    row.addEventListener('mouseenter', (e) => showTooltip(e, benchDetails[row.dataset.bench] || ''));
+    row.addEventListener('mousemove', moveTooltip);
+    row.addEventListener('mouseleave', hideTooltip);
+  });
+
+  // ── 11. INTERACTIVE CONTROLS ──
   document.querySelectorAll('.seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
@@ -941,7 +1162,6 @@
     });
   });
 
-  // View tabs
   document.querySelectorAll('.nav-tab').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
@@ -954,6 +1174,15 @@
         state._simBooted = true;
         syncSimFromLive();
       }
+    });
+  });
+
+  document.querySelectorAll('.zoom-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.zoom-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.chartHours = Number(btn.dataset.hours) || 48;
+      if (state.payload) renderFluxChart(state.payload);
     });
   });
 
@@ -1012,9 +1241,15 @@
     btnGuide.textContent = isHidden ? 'How to read this dashboard ▾' : 'Hide guide ▴';
   });
 
-  // Quiet Source Popover
   const btnSource = document.getElementById('btnSourceMenu');
   const popover = document.getElementById('sourcePopover');
+  function setActiveSourceBtn(activeId) {
+    ['btnModeAuto', 'btnModeNoaa', 'btnModeDemo'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active', id === activeId);
+    });
+  }
+
   btnSource.addEventListener('click', (e) => {
     e.stopPropagation();
     const open = !popover.classList.toggle('hidden');
@@ -1031,8 +1266,7 @@
     state.mode = 'auto';
     state.replayId = '';
     document.getElementById('replaySelect').value = '';
-    document.getElementById('btnModeAuto').classList.add('active');
-    document.getElementById('btnModeNoaa').classList.remove('active');
+    setActiveSourceBtn('btnModeAuto');
     popover.classList.add('hidden');
     state.countdown = 60;
     loadData();
@@ -1042,8 +1276,17 @@
     state.mode = 'noaa';
     state.replayId = '';
     document.getElementById('replaySelect').value = '';
-    document.getElementById('btnModeNoaa').classList.add('active');
-    document.getElementById('btnModeAuto').classList.remove('active');
+    setActiveSourceBtn('btnModeNoaa');
+    popover.classList.add('hidden');
+    state.countdown = 60;
+    loadData();
+  });
+
+  document.getElementById('btnModeDemo').addEventListener('click', () => {
+    state.mode = 'demo';
+    state.replayId = '';
+    document.getElementById('replaySelect').value = '';
+    setActiveSourceBtn('btnModeDemo');
     popover.classList.add('hidden');
     state.countdown = 60;
     loadData();
@@ -1052,8 +1295,7 @@
   document.getElementById('replaySelect').addEventListener('change', event => {
     state.replayId = event.target.value;
     state.mode = 'auto';
-    document.getElementById('btnModeAuto').classList.add('active');
-    document.getElementById('btnModeNoaa').classList.remove('active');
+    setActiveSourceBtn('btnModeAuto');
     state.countdown = 60;
     loadData();
   });
@@ -1061,6 +1303,7 @@
   document.getElementById('btnTriggerFlare').addEventListener('click', () => {
     popover.classList.add('hidden');
     if (window.triggerSolarFlare) window.triggerSolarFlare(2.0);
+    if (window.triggerShootingStar) window.triggerShootingStar();
   });
 
   document.getElementById('btnRefresh').addEventListener('click', () => {
@@ -1097,8 +1340,7 @@
     if (state.apiUrl) localStorage.setItem(STORAGE_API_KEY, state.apiUrl);
     else localStorage.removeItem(STORAGE_API_KEY);
     state.mode = 'auto';
-    document.getElementById('btnModeAuto').classList.add('active');
-    document.getElementById('btnModeNoaa').classList.remove('active');
+    setActiveSourceBtn('btnModeAuto');
     modal.classList.add('hidden');
     state.countdown = 60;
     loadData();
