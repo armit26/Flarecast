@@ -924,3 +924,15 @@ body {
   .verdict-center { flex-direction: column; align-items: flex-start; gap: 12px; }
   .bench-row { grid-template-columns: 108px 1fr 36px; }
 }
+
+/* FlareCast UI polish v2 */
+.profile-prompt {
+  color: #f8fafc !important;
+  font-weight: 500;
+  text-shadow: 0 1px 10px rgba(2, 4, 9, 0.98), 0 0 3px rgba(2, 4, 9, 0.98);
+}
+.source-popover {
+  background: rgba(7, 13, 25, 0.96) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
+  z-index: 60;
+}

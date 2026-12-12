@@ -350,6 +350,10 @@
       try {
         state.payload = await fetchApiPayload(cleanApi);
         const replayName = state.payload.meta.replay_meta?.name;
+        if (!replayName && state.payload.meta.data_source === 'cached' && !state._cachedRetried) {
+          state._cachedRetried = true;
+          setTimeout(() => { if (!state.replayId && state.mode === 'auto') loadData(); }, 3000);
+        }
         state.sourceLabel = replayName
           ? `Replay: ${replayName}`
           : `Live API (${state.payload.meta.data_source || 'live'})`;
@@ -501,7 +505,7 @@
     const hc = Number.isFinite(cur.hardness_change_pct) ? cur.hardness_change_pct : null;
     const hColor = hc >= 0 ? 'var(--amber)' : 'var(--green)';
     document.getElementById('hardnessText').innerHTML = Number.isFinite(cur.hardness_ratio)
-      ? `${cur.hardness_ratio.toFixed(2)} · ${hc === null ? 'change unavailable' : `<span style="color:${hColor}">${hc >= 0 ? '▲ +' : '▼ '}${hc}%</span>`}`
+      ? `${cur.hardness_ratio.toFixed(2)} · ${hc === null ? 'change unavailable' : `<span style="color:${hColor}">${hc >= 0 ? '▲ +' : '▼ '}${Number(hc).toFixed(1)}%</span>`}`
       : 'Unavailable';
 
     if ((fCls.letter === 'M' || fCls.letter === 'X') && window.triggerSolarFlare) {
@@ -564,7 +568,7 @@
     const tEnd = tNow + 24 * 3600 * 1000;
     const xScale = (ms) => pad.l + ((ms - tStart) / (tEnd - tStart)) * pw;
 
-    const minLog = -8.0, maxLog = -3.7;
+    const minLog = -8.6, maxLog = -3.7;
     const yScale = (flux) => {
       const lg = Math.max(minLog, Math.min(maxLog, Math.log10(Math.max(1e-9, flux))));
       return pad.t + ((maxLog - lg) / (maxLog - minLog)) * ph;

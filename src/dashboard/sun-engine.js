@@ -206,7 +206,7 @@
 
       for (let k = 0; k < arc.strands.length; k++) {
         const st = arc.strands[k];
-        const rFoot = sunR * 0.962;
+        const rFoot = sunR * 0.86;
         const rApex = sunR * (1 + arc.archHeight * st.heightMul * rise);
         const phaseShift = Math.sin(timeSec * 0.9 + k * 1.7) * 0.012;
         const p0 = { x: sunX + Math.cos(arc.a1) * rFoot, y: sunY + Math.sin(arc.a1) * rFoot };
@@ -237,7 +237,7 @@
       }
       const prog = s.life / s.maxLife;
       const env = Math.sin(prog * Math.PI);
-      const r0 = sunR * 0.965;
+      const r0 = sunR * 0.86;
       const rEnd = sunR * (1 + s.reach * (0.35 + 0.65 * prog));
       const p0 = { x: sunX + Math.cos(s.angle) * r0, y: sunY + Math.sin(s.angle) * r0 };
       const c1 = {
