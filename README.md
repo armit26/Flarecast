@@ -13,15 +13,16 @@ Intense solar flares (M-class and X-class) can interfere with radio communicatio
 - Surface the forecasts on a live dashboard displaying real-time X-ray flux, the 24-hour flare probability, explainable risk drivers, and an easy-to-read operational risk level.
 
 ## Architecture Flow
-mermaid
-flowchart LR
-    A[NOAA SWPC Live Feeds\nGOES XRS / SRS / DSD / SWPC Probs] -->|60s Poller + Payload Validation| B[(SQLite WAL Cache\ndata/live_cache.db)]
-    B -->|Per-Feed Fallback & <1s Offline Boot| C[Shared flarefeat Pipeline\n0.7x Scale Fix -> build_features\n39 Causal Features]
-    C --> D[FlarePredictor\nCalibrated LightGBM v2.0\n+ Exact TreeSHAP Drivers]
-    D --> E[FastAPI Live Server\nsrc/backend/app.py]
-    F[(Historical Storm Replays\nmodels/storm_replays.json)] --> E
-    E -->|JSON REST API + /simulate| G[Live Operator Dashboard\nReact 19 / Tailwind v4\nVite Static Bundle + SVG/Canvas]
 
+```mermaid
+flowchart LR
+    A["NOAA SWPC Live Feeds<br/>GOES XRS / SRS / DSD / SWPC Probs"] -->|"60s Poller + Payload Validation"| B[("SQLite WAL Cache<br/>data/live_cache.db")]
+    B -->|"Per-Feed Fallback & Sub-1s Offline Boot"| C["Shared flarefeat Pipeline<br/>0.7x Scale Fix → build_features<br/>39 Causal Features"]
+    C --> D["FlarePredictor<br/>Calibrated LightGBM v2.0<br/>+ Exact TreeSHAP Drivers"]
+    D --> E["FastAPI Live Server<br/>src/backend/app.py"]
+    F[("Historical Storm Replays<br/>models/storm_replays.json")] --> E
+    E -->|"JSON REST API + /simulate"| G["Live Operator Dashboard<br/>React 19 / Tailwind v4<br/>Vite Static Bundle + SVG/Canvas"]
+```
 
 ## Our Approach
 - *Zero-Skew, Leakage-Free Time-Series Pipeline (flarefeat/):* Aligns dual-channel NOAA GOES X-ray flux (0.5–4 Å and 1–8 Å), active sunspot regions (SRS), and daily F10.7/SSN indices onto a strict UTC grid while removing legacy *0.7× GOES-R scaling offsets*. Computes 39 backward-only causal features with a 24-hour train/test embargo and verified no-future-leakage tests. Both training and live inference call the exact same module.
